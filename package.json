@@ -1,0 +1,11 @@
+{
+  "name": "proyektor",
+  "private": true,
+  "description": "TV səhifəsinin köhnə TV brauzerləri (LG webOS, Samsung Tizen) üçün yoxlanması: npm run check",
+  "scripts": {
+    "check": "node tools/check-tv.js"
+  },
+  "devDependencies": {
+    "acorn": "^8.14.0"
+  }
+}

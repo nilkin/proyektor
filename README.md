@@ -34,3 +34,14 @@ Telefondan filmin **səhifəsinin** linkini göndər (Paylaş → Linki kopyala)
 TV səhifə linkini də yadda saxlayır: stream linki köhnələndə (20 dəqiqədən sonra açılanda) avtomatik yenidən tapılır.
 Docker obrazında yt-dlp var; `node server.js` ilə işlədəndə onu ayrıca qur. Saytlar dəyişəndə yt-dlp-ni yenilə:
 `docker compose build --no-cache && docker compose up -d`.
+
+## Köhnə TV brauzerləri (LG webOS, Samsung Tizen)
+
+TV səhifəsi (`index.html`) ES5 ilə yazılıb və köhnə brauzerlər (webOS 1–6, Chrome 26–79) üçün uyğunlaşdırılıb:
+`inset` və flex `gap` istifadə olunmur, flex-in `-webkit-` prefiksləri var, `new URL`, `xhr.timeout` və `style.display='flex'`
+üçün ehtiyat variantlar var. Dəyişiklikdən sonra yoxla:
+
+```
+npm install      # yalnız ilk dəfə
+npm run check    # problem tapılsa, sətri göstərir
+```

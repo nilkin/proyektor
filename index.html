@@ -10,35 +10,35 @@
   html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #141828;
     color: #e8ecf5; font-family: "LG Smart UI", "Segoe UI", Roboto, Arial, sans-serif; }
   /* 1920x1080 səhnə, istənilən ekrana uyğun miqyaslanır */
-  #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; }
-  #home { padding: 60px 620px 50px 110px; height: 100%; display: flex; flex-direction: column; }
+  #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px;$1-webkit-transform-origin: 0 0; transform-origin: 0 0; overflow: hidden; }
+  #home { padding: 60px 620px 50px 110px; height: 100%;$1display: -webkit-flex; display: flex;$1-webkit-flex-direction: column; flex-direction: column; }
   h1 { margin: 0 0 6px; font-size: 60px; letter-spacing: 1px; }
   h1 span { color: #50c8ff; } h1 small { font-size: 24px; color: #8b93ab; font-weight: normal; margin-left: 12px; }
   .sub { color: #8b93ab; font-size: 26px; margin-bottom: 30px; }
-  .row { display: flex; gap: 20px; margin-bottom: 26px; }
+  .row {$1display: -webkit-flex; display: flex; margin-bottom: 26px; }
   input { font-size: 32px; padding: 20px 26px; border-radius: 14px; border: 3px solid #2c3352;
     background: #1d2238; color: #fff; outline: none; font-family: inherit; }
-  .row input { flex: 1; }
+  .row input {$1-webkit-flex: 1; flex: 1; }
   button { font-size: 30px; padding: 0 36px; border-radius: 14px; border: 3px solid transparent;
     background: #2c3352; color: #fff; cursor: pointer; font-family: inherit; }
-  button:hover, .tab:hover, .item:hover, .popt:hover { filter: brightness(1.2); }
+  button:hover, .tab:hover, .item:hover, .popt:hover {$1-webkit-filter: brightness(1.2); filter: brightness(1.2); }
   .focus { border-color: #50c8ff !important; box-shadow: 0 0 0 6px rgba(80,200,255,.25); }
 
-  #tabs { display: flex; gap: 14px; margin-bottom: 22px; overflow: hidden; white-space: nowrap; flex-shrink: 0; }
+  #tabs {$1display: -webkit-flex; display: flex; margin-bottom: 22px; overflow: hidden; white-space: nowrap;$1-webkit-flex-shrink: 0; flex-shrink: 0; }
   .tab { font-size: 26px; padding: 12px 26px; border-radius: 40px; background: #1d2238; border: 3px solid transparent; color: #b9c0d6; cursor: pointer; }
   .tab.active { background: #50c8ff; color: #0d1222; font-weight: bold; }
   .tab .cnt { opacity: .65; margin-left: 8px; font-size: 22px; }
 
-  #list { flex: 1; overflow: hidden; display: flex; flex-direction: column; gap: 12px; }
-  .item { display: flex; align-items: center; gap: 20px; padding: 16px 22px; border-radius: 14px;
-    background: #1d2238; border: 3px solid transparent; flex-shrink: 0; cursor: pointer; }
+  #list {$1-webkit-flex: 1; flex: 1; overflow: hidden;$1display: -webkit-flex; display: flex;$1-webkit-flex-direction: column; flex-direction: column; }
+  .item {$1display: -webkit-flex; display: flex;$1-webkit-align-items: center; align-items: center; padding: 16px 22px; border-radius: 14px;
+    background: #1d2238; border: 3px solid transparent;$1-webkit-flex-shrink: 0; flex-shrink: 0; cursor: pointer; }
   .badge { font-size: 20px; font-weight: bold; padding: 6px 12px; border-radius: 8px; min-width: 116px; text-align: center; }
   .b-video { background: #ff5a78; } .b-hls { background: #ff9f43; } .b-youtube { background: #e62117; }
   .b-web { background: #3d7bff; } .b-audio { background: #2ecc71; }
-  .name { font-size: 30px; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .name { font-size: 30px;$1-webkit-flex: 1; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cat { font-size: 20px; color: #50c8ff; border: 2px solid #2f4a66; padding: 4px 12px; border-radius: 20px; white-space: nowrap; }
   .url { font-size: 20px; color: #8b93ab; max-width: 380px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .acts { display: flex; gap: 8px; }
+  .acts {$1display: -webkit-flex; display: flex; }
   .acts span { font-size: 22px; padding: 6px 12px; border-radius: 8px; background: #262c47; }
   .acts span:hover { background: #3a4268; }
   .empty { color: #8b93ab; font-size: 28px; padding: 30px 0; }
@@ -53,33 +53,33 @@
   #side hr { border: 0; border-top: 2px solid #2c3352; margin: 18px 0; }
   #ioBox { display: none; }
   #qr { background: #fff; border-radius: 14px; padding: 14px; width: 290px; height: 290px; margin: 0 auto;
-    display: flex; align-items: center; justify-content: center; color: #555; font-size: 20px; text-align: center; }
+   $1display: -webkit-flex; display: flex;$1-webkit-align-items: center; align-items: center;$1-webkit-justify-content: center; justify-content: center; color: #555; font-size: 20px; text-align: center; }
   #qr img { width: 262px; height: 262px; image-rendering: pixelated; }
   #qrUrl { margin-top: 14px; font-size: 22px; color: #50c8ff; word-break: break-all; text-align: center; }
   #qrStatus { margin-top: 6px; font-size: 19px; color: #8b93ab; text-align: center; }
-  #side .row2 { display: flex; gap: 10px; } #side .row2 button { font-size: 21px; padding: 14px 8px; }
+  #side .row2 {$1display: -webkit-flex; display: flex; } #side .row2 button { font-size: 21px; padding: 14px 8px; }
   #ioBox textarea { width: 100%; height: 220px; font-size: 16px; background: #141828; color: #e8ecf5; border: 2px solid #2c3352; border-radius: 10px; padding: 10px; font-family: monospace; }
 
-  #picker { position: absolute; inset: 0; background: rgba(8,10,20,.82); display: none; align-items: center; justify-content: center; z-index: 5; }
+  #picker { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(8,10,20,.82); display: none;$1-webkit-align-items: center; align-items: center;$1-webkit-justify-content: center; justify-content: center; z-index: 5; }
   .pbox { width: 860px; background: #1d2238; border-radius: 22px; padding: 44px 50px; }
   .pbox h2 { margin: 0 0 8px; font-size: 40px; }
   #pSub { color: #8b93ab; font-size: 24px; margin-bottom: 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #pList { max-height: 620px; overflow: hidden; display: flex; flex-direction: column; gap: 12px; }
-  .popt { font-size: 32px; padding: 18px 26px; border-radius: 14px; background: #262c47; border: 3px solid transparent; flex-shrink: 0; cursor: pointer; }
+  #pList { max-height: 620px; overflow: hidden;$1display: -webkit-flex; display: flex;$1-webkit-flex-direction: column; flex-direction: column; }
+  .popt { font-size: 32px; padding: 18px 26px; border-radius: 14px; background: #262c47; border: 3px solid transparent;$1-webkit-flex-shrink: 0; flex-shrink: 0; cursor: pointer; }
   .popt .cnt { color: #8b93ab; font-size: 24px; margin-left: 10px; }
-  #pNew { width: 100%; flex-shrink: 0; }
+  #pNew { width: 100%;$1-webkit-flex-shrink: 0; flex-shrink: 0; }
   .pHint { color: #6b7391; font-size: 22px; margin-top: 22px; }
-  #editor { position: absolute; inset: 0; background: rgba(8,10,20,.82); display: none; align-items: center; justify-content: center; z-index: 6; }
+  #editor { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(8,10,20,.82); display: none;$1-webkit-align-items: center; align-items: center;$1-webkit-justify-content: center; justify-content: center; z-index: 6; }
   #editor label { display: block; color: #8b93ab; font-size: 24px; margin: 18px 0 8px; }
   #editor input { width: 100%; }
-  #editor .ebtns { display: flex; gap: 16px; margin-top: 30px; }
-  #editor .ebtns button { flex: 1; padding: 18px; }
+  #editor .ebtns {$1display: -webkit-flex; display: flex; margin-top: 30px; }
+  #editor .ebtns button {$1-webkit-flex: 1; flex: 1; padding: 18px; }
   #eSave { background: #3d7bff; }
 
-  #player { position: absolute; inset: 0; background: #000; display: none; z-index: 8; }
+  #player { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: #000; display: none; z-index: 8; }
   #player video, #player iframe { width: 100%; height: 100%; border: 0; background: #000; }
   #ytBox { width: 100%; height: 100%; display: none; }
-  #ytErr { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center;
+  #ytErr { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: none;$1-webkit-flex-direction: column; flex-direction: column;$1-webkit-align-items: center; align-items: center;$1-webkit-justify-content: center; justify-content: center;
            background: rgba(10,12,22,.94); color: #e8ecf5; font-size: 30px; text-align: center; z-index: 10; }
   #ytErr a { margin: 30px 0 18px; font-size: 32px; padding: 18px 40px; border-radius: 16px; background: #e62117; color: #fff;
              text-decoration: none; font-weight: 700; outline: 4px solid #50c8ff; }
@@ -92,8 +92,18 @@
   #closeBtn { position: absolute; top: 30px; right: 40px; font-size: 26px; padding: 12px 24px; background: rgba(0,0,0,.6); z-index: 9; transition: opacity .4s; }
   #ytOut { position: absolute; top: 30px; right: 220px; font-size: 26px; padding: 12px 24px; border-radius: 14px;
     background: #e62117; color: #fff; text-decoration: none; z-index: 9; display: none; transition: opacity .4s; }
-  #toast { position: absolute; top: 50px; left: 50%; transform: translateX(-50%); background: #2c3352;
+  #toast { position: absolute; top: 50px; left: 50%;$1-webkit-transform: translateX(-50%); transform: translateX(-50%); background: #2c3352;
     padding: 18px 36px; border-radius: 12px; font-size: 28px; display: none; z-index: 20; }
+
+  /* flex "gap" köhnə TV brauzerlərində (Chrome < 84) yoxdur: əvəzinə qonşu elementlər arasında boşluq */
+  .row > * + * { margin-left: 20px; }
+  #tabs > * + * { margin-left: 14px; }
+  #list > * + * { margin-top: 12px; }
+  .item > * + * { margin-left: 20px; }
+  .acts > * + * { margin-left: 8px; }
+  #side .row2 > * + * { margin-left: 10px; }
+  #pList > * + * { margin-top: 12px; }
+  #editor .ebtns > * + * { margin-left: 16px; }
 </style>
 </head>
 <body>
@@ -2474,7 +2484,7 @@ var qrcode = function() {
   function fit() {
     var w = window.innerWidth || document.documentElement.clientWidth, h = window.innerHeight || document.documentElement.clientHeight;
     var s = Math.min(w / 1920, h / 1080), st = $('stage');
-    st.style.transform = 'scale(' + s + ')';
+    st.style.webkitTransform = st.style.transform = 'scale(' + s + ')'; // Chrome < 36: yalnız webkitTransform
     st.style.left = Math.max(0, (w - 1920 * s) / 2) + 'px';
     st.style.top = Math.max(0, (h - 1080 * s) / 2) + 'px';
   }
@@ -2517,6 +2527,18 @@ var qrcode = function() {
     if (/\.(mp3|aac|ogg|wav|flac|m4a)$/.test(u)) return 'audio';
     return 'web';
   }
+  // Nisbi linki baza ünvana görə tam et. URL konstruktoru Chrome 32+-dadır, köhnə TV-lər üçün əl ilə.
+  function absUrl(rel, base) {
+    if (/^[a-z][a-z0-9+.-]*:/i.test(rel)) return rel;
+    try { if (window.URL && typeof URL === 'function') return new URL(rel, base).href; } catch (e) {}
+    var m = String(base).match(/^([a-z]+:\/\/[^\/?#]*)([^?#]*)/i); if (!m) return rel;
+    if (rel.indexOf('//') === 0) return base.split(':')[0] + ':' + rel;
+    if (rel.charAt(0) === '/') return m[1] + rel;
+    return m[1] + m[2].replace(/[^\/]*$/, '') + rel;
+  }
+  // display:flex Chrome 29+-dadır; köhnə TV-də style.display='flex' rədd olunur və element açılmır
+  function showFlex(el) { el.style.display = 'flex'; if (el.style.display !== 'flex') el.style.display = '-webkit-flex'; }
+  function isShown(el) { return !!el.style.display && el.style.display !== 'none'; }
   // yalnız bu protokollar: javascript:, data: və s. linklər səhifədə kod işlədə bilər
   function safeUrl(url) { return /^(https?|rtmp|rtsp):\/\/[^\s"'<>]+$/i.test(String(url)); }
   function ytId(url) { var m = url.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/); return m ? m[1] : null; }
@@ -2618,7 +2640,7 @@ var qrcode = function() {
         l = trim(lines[i]);
         if (l.indexOf('#EXTINF') === 0) name = trim(l.split(',').slice(1).join(','));
         else if (l && l.charAt(0) !== '#') {
-          try { l = new URL(l, url).href; } catch (e) {} // nisbi yolları playlist ünvanına görə aç
+          l = absUrl(l, url); // nisbi yolları playlist ünvanına görə aç
           if (!safeUrl(l)) { name = null; continue; }
           t = detect(l); if (t === 'playlist' || t === 'web') t = 'hls';
           items.push({ url: l, name: name || niceName(l), type: t, cat: cat }); name = null;
@@ -2641,7 +2663,7 @@ var qrcode = function() {
     $('pList').innerHTML = html;
     $('pNew').onfocus = function () { if (picker.idx !== cats.length) { picker.idx = cats.length; pickerFocus(); } };
     picker.idx = Math.max(0, cats.indexOf(preselect));
-    $('picker').style.display = 'flex';
+    showFlex($('picker'));
     pickerFocus();
   }
   function pickerFocus() {
@@ -2713,7 +2735,7 @@ var qrcode = function() {
     var it = store[si]; if (!it) return;
     editor.si = si; editor.back = zone; editor.idx = 0; zone = 'editor';
     $('eName').value = it.name; $('eUrl').value = it.url;
-    $('editor').style.display = 'flex';
+    showFlex($('editor'));
     editFocus();
   }
   function editFocus() {
@@ -2833,6 +2855,8 @@ var qrcode = function() {
     window.onYouTubeIframeAPIReady = function () { if (prev) try { prev(); } catch (e) {} done(true); };
     var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api';
     s.onerror = function () { done(false); };
+    // köhnə TV brauzerində API yüklənə, amma işə düşməyə bilər: 20 san gözlə, sonra "YouTube-da aç" göstər
+    setTimeout(function () { if (ytApi === 1) done(false); }, 20000);
     document.getElementsByTagName('head')[0].appendChild(s);
   }
   function ytWatchUrl(id) { return 'https://www.youtube.com/watch?v=' + id; }
@@ -2862,9 +2886,9 @@ var qrcode = function() {
               code === 0 ? 'YouTube pleyeri yüklənmədi (internet bağlantısını yoxla).' :
               'YouTube bu ünvandan oynatmağa icazə vermədi.';
     $('ytErrMsg').textContent = why + (code ? ' (xəta ' + code + ')' : '');
-    $('ytErr').style.display = 'flex';
+    showFlex($('ytErr'));
   }
-  function ytErrShown() { return $('ytErr').style.display === 'flex'; }
+  function ytErrShown() { return isShown($('ytErr')); }
   function ytOpenOutside() { try { window.open($('ytErrBtn').href, '_blank'); } catch (e) {} closePlayer(); }
   $('ytErrBtn').onclick = function () { setTimeout(closePlayer, 50); };
   function ytCmd(cmd) {
@@ -2946,7 +2970,8 @@ var qrcode = function() {
 
   // ---------- keyboard / remote ----------
   document.addEventListener('keydown', function (e) {
-    var k = e.keyCode;
+    var k = e.keyCode || e.which;
+    if (k === 10009) k = KEY.BACK;  // Samsung Tizen pultunun "Geri" düyməsi (LG webOS: 461)
     if (isPlaying()) { if (playerKey(k, e)) e.preventDefault(); return; }
     if (zone === 'editor') { if (editorKey(k)) e.preventDefault(); return; }
     if (zone === 'picker') {
@@ -3035,18 +3060,18 @@ var qrcode = function() {
   // ---------- telefondan qəbul (server.js ilə) ----------
   var srv = { on: false, since: 0, fails: 0 };
   function api(method, path, body, cb) {
-    var x = new XMLHttpRequest(), done = false;
-    function fin(s, r) { if (done) return; done = true; cb(s, r); }
+    var x = new XMLHttpRequest(), done = false, tm = 0;
+    function fin(s, r) { if (done) return; done = true; clearTimeout(tm); cb(s, r); }
     try { x.open(method, path, true); } catch (e) { fin(0, null); return; }
-    x.timeout = 75000;
+    // xhr.timeout Chrome 29+-dadır: köhnə TV-lər üçün öz taymerimiz
+    tm = setTimeout(function () { try { x.abort(); } catch (e) {} fin(0, null); }, 75000);
     if (body != null) x.setRequestHeader('Content-Type', 'application/json');
     x.onreadystatechange = function () {
       if (x.readyState !== 4) return;
       var r = null; try { r = JSON.parse(x.responseText); } catch (e) {}
       fin(x.status, r);
     };
-    x.ontimeout = function () { fin(0, null); };
-    x.send(body == null ? null : JSON.stringify(body));
+    try { x.send(body == null ? null : JSON.stringify(body)); } catch (e) { fin(0, null); }
   }
   function pushCats() {
     if (srv.on) api('POST', '/api/cats', { cats: cats }, function () {});
@@ -3113,11 +3138,14 @@ var qrcode = function() {
     if (!/\/$/.test(base)) base += '/';
     drawQr(base + 'phone.html?room=' + room);
     qrStatus('Qoşulur...');
-    if (window.EventSource) {
-      var es = new EventSource(NTFY + relay.topic + '/sse');
-      es.onopen = function () { qrStatus('Telefon internetə qoşulu olmalıdır'); };
+    var es = null, opened = false;
+    try { if (window.EventSource) es = new EventSource(NTFY + relay.topic + '/sse'); } catch (e) { es = null; }
+    if (es) {
+      es.onopen = function () { opened = true; qrStatus('Telefon internetə qoşulu olmalıdır'); };
       es.onmessage = function (e) { relayMsg(e.data); };
       es.onerror = function () { qrStatus('Relay ilə əlaqə kəsildi, yenidən qoşulur...'); };
+      // Bəzi köhnə TV brauzerlərində EventSource var, amma başqa domenə (CORS) qoşula bilmir: sorğu rejiminə keç
+      setTimeout(function () { if (!opened) { try { es.close(); } catch (e) {} relayPoll(true); } }, 15000);
     } else relayPoll(true);
     pushCats();
   }
