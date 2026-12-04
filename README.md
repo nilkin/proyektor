@@ -26,3 +26,11 @@ docker compose up -d      # http://<kompüter-IP>:8090/
 ```
 
 Bu rejimdə hər şey yerli şəbəkədə qalır, xarici relay istifadə olunmur.
+
+### Səhifə linkindən video tapmaq (yalnız server/Docker rejimi)
+
+Telefondan filmin **səhifəsinin** linkini göndər (Paylaş → Linki kopyala): server
+[yt-dlp](https://github.com/yt-dlp/yt-dlp) ilə səhifədən stream linkini (m3u8/mp4) çıxarır və TV-də açır.
+TV səhifə linkini də yadda saxlayır: stream linki köhnələndə (20 dəqiqədən sonra açılanda) avtomatik yenidən tapılır.
+Docker obrazında yt-dlp var; `node server.js` ilə işlədəndə onu ayrıca qur. Saytlar dəyişəndə yt-dlp-ni yenilə:
+`docker compose build --no-cache && docker compose up -d`.

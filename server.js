@@ -91,18 +91,92 @@ function readBody(req, cb) {
   });
 }
 
+/* ---------- yt-dlp: film səhifəsinin linkindən stream linkini çıxar ---------- */
+var execFile = require('child_process').execFile;
+var YTDLP = process.env.YTDLP || 'yt-dlp';
+var ytdlpOk = false, resolving = 0, rcache = {};
+
+function checkYtdlp() {
+  execFile(YTDLP, ['--version'], { timeout: 20000, windowsHide: true }, function (err, out) {
+    ytdlpOk = !err;
+    console.log(err ? '  [yt-dlp] tapılmadı: səhifə linkindən video çıxarmaq işləməyəcək (Docker obrazında var)'
+                    : '  [yt-dlp] versiya ' + String(out).replace(/\s+$/, '') + ': səhifə linkindən video çıxarmaq aktivdir');
+  });
+}
+
+// birbaşa oynadıla bilən linkdir (yt-dlp lazım deyil)?
+function isDirect(url) {
+  var u = String(url).toLowerCase().split('?')[0].split('#')[0];
+  return /\.(m3u8|m3u|mp4|webm|mkv|mov|ts|avi|ogv|mp3|aac|ogg|wav|flac|m4a)$/.test(u) ||
+         /youtube\.com|youtu\.be/.test(url) || !/^https?:\/\//i.test(url);
+}
+
+function resolveUrl(page, cb) {
+  if (!ytdlpOk) { cb('Serverdə yt-dlp yoxdur'); return; }
+  var c = rcache[page];
+  if (c && Date.now() - c.t < 10 * 60000) { cb(null, c.r); return; }
+  if (resolving >= 3) { cb('Server məşğuldur, bir az sonra yenidən yoxla'); return; }
+  resolving++;
+  console.log('[yt-dlp] ' + page);
+  // execFile: shell yoxdur, link arqument kimi gedir ("--" ondan sonra heç nə seçim sayılmır)
+  execFile(YTDLP, ['--ignore-config', '--no-playlist', '--no-warnings',
+                   '-f', 'b[protocol^=m3u8]/b[ext=mp4]/b', '-j', '--', page],
+    { timeout: 60000, maxBuffer: 64 * 1024 * 1024, windowsHide: true },
+    function (err, out, errOut) {
+      resolving--;
+      if (err) {
+        var lines = String(errOut || err.message || '').split('\n'), msg = '';
+        for (var i = 0; i < lines.length; i++) { if (/ERROR/.test(lines[i])) msg = lines[i]; }
+        if (err.killed) msg = 'Vaxt bitdi (60 san)';
+        msg = msg.replace(/^.*?ERROR:\s*/, '').replace(/^\[[^\]]+\]\s*/, '').slice(0, 160) || 'Video tapılmadı';
+        console.log('[yt-dlp] xəta: ' + msg);
+        cb(msg); return;
+      }
+      // səhifədə bir neçə video ola bilər: hər biri ayrı sətirdə gəlir, ilk oynadıla biləni götür
+      var info = null, lines2 = String(out).split('\n'), j, o;
+      for (j = 0; j < lines2.length && !info; j++) {
+        try { o = JSON.parse(lines2[j]); } catch (e) { continue; }
+        if (o && o.url && /^https?:\/\//i.test(o.url)) info = o;
+      }
+      var url = info && info.url;
+      if (!url || !/^https?:\/\//i.test(url)) { cb('Oynadıla bilən video tapılmadı'); return; }
+      var audioOnly = info.vcodec === 'none';
+      var r = {
+        url: url,
+        type: /m3u8/.test(String(info.protocol || '')) || /\.m3u8(\?|$)/i.test(url) ? 'hls' : (audioOnly ? 'audio' : 'video'),
+        name: String(info.title || '').slice(0, 200)
+      };
+      rcache[page] = { t: Date.now(), r: r };
+      var keys = Object.keys(rcache); if (keys.length > 200) delete rcache[keys[0]];
+      console.log('[yt-dlp] tapıldı: ' + r.type + '  ' + r.name);
+      cb(null, r);
+    });
+}
+
 function handleSend(p, res) {
   var url = extractUrl(p.url || p.text || '');
   if (!url) { json(res, 400, { ok: false, error: 'Link tapılmadı' }); return; }
   if (!tvOnline()) { json(res, 503, { ok: false, url: url, error: 'TV səhifəsi açıq deyil' }); return; }
-  pushEvent({
+  var ev = {
     event: 'link', url: url,
     name: String(p.name || '').slice(0, 200),
     cat: String(p.cat || '').replace(/^\s+|\s+$/g, '').slice(0, 40),
     play: p.play !== '0' && p.play !== false
+  };
+  // birbaşa link və ya "sayt kimi göndər" (raw=1): olduğu kimi ötür
+  if (isDirect(url) || p.raw === '1' || !ytdlpOk) {
+    pushEvent(ev);
+    console.log('[link] ' + url + (ev.cat ? '  → ' + ev.cat : ''));
+    json(res, 200, { ok: true, url: url });
+    return;
+  }
+  resolveUrl(url, function (err, r) {
+    if (err) { json(res, 200, { ok: false, url: url, canRaw: true, error: 'Video tapılmadı: ' + err }); return; }
+    ev.url = r.url; ev.type = r.type; ev.page = url; ev.name = ev.name || r.name;
+    pushEvent(ev);
+    console.log('[link] ' + r.url + '  (səhifə: ' + url + ')' + (ev.cat ? '  → ' + ev.cat : ''));
+    json(res, 200, { ok: true, url: url, stream: r.url, name: ev.name, resolved: true });
   });
-  console.log('[link] ' + url + (p.cat ? '  → ' + p.cat : ''));
-  json(res, 200, { ok: true, url: url });
 }
 
 var server = http.createServer(function (req, res) {
@@ -122,7 +196,18 @@ var server = http.createServer(function (req, res) {
     return;
   }
 
-  if (p === '/api/info') { json(res, 200, { app: 'linktv', ips: lanIps(), port: PUBLIC_PORT, seq: seq }); return; }
+  if (p === '/api/info') { json(res, 200, { app: 'linktv', ips: lanIps(), port: PUBLIC_PORT, seq: seq, ytdlp: ytdlpOk }); return; }
+
+  // TV-nin özü üçün: səhifə linkindən stream linki (həm də köhnəlmiş linki yeniləmək üçün)
+  if (p === '/api/resolve') {
+    var rurl = extractUrl(q.url || '');
+    if (!/^https?:\/\//i.test(rurl)) { json(res, 400, { ok: false, error: 'Link düzgün deyil' }); return; }
+    resolveUrl(rurl, function (err, r) {
+      if (err) json(res, 200, { ok: false, error: err });
+      else json(res, 200, { ok: true, url: r.url, type: r.type, name: r.name });
+    });
+    return;
+  }
 
   if (p === '/api/poll') {
     lastPoll = Date.now();
@@ -190,6 +275,7 @@ function printQr(url) {
   } catch (e) {}
 }
 
+checkYtdlp();
 server.listen(PORT, '0.0.0.0', function () {
   var ips = lanIps(), ip = ips[0] || 'localhost';
   var tvUrl = 'http://' + ip + ':' + PUBLIC_PORT + '/';

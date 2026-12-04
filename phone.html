@@ -9,7 +9,7 @@
 h1{margin:4px 0 4px;font-size:28px}h1 span{color:#50c8ff}.sub{color:#8b93ab;margin-bottom:22px;font-size:15px}
 textarea,input{width:100%;font-size:17px;padding:14px;border-radius:12px;border:2px solid #2c3352;background:#1d2238;color:#fff;outline:none;margin-bottom:12px}
 textarea:focus,input:focus{border-color:#50c8ff}textarea{height:100px;resize:vertical}
-button{width:100%;font-size:18px;padding:15px;border:0;border-radius:12px;color:#fff;margin-bottom:10px;font-weight:600}
+button:disabled{opacity:.5}button{width:100%;font-size:18px;padding:15px;border:0;border-radius:12px;color:#fff;margin-bottom:10px;font-weight:600}
 .p{background:#3d7bff}.s{background:#2c3352}.row{display:flex;gap:8px}.row button{font-size:22px;padding:12px}
 #cats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .chip{width:auto;font-size:15px;padding:9px 15px;border-radius:20px;background:#1d2238;border:2px solid #2c3352;margin:0;font-weight:500;color:#b9c0d6}
@@ -23,13 +23,14 @@ h2{font-size:16px;color:#8b93ab;margin:20px 0 10px;font-weight:600}
 </head>
 <body>
 <h1>Link <span>TV</span></h1><div class="sub">Linki yapışdır, kateqoriya seç və TV-yə göndər</div>
-<textarea id="u" placeholder="https://... (YouTube, m3u8, mp4, sayt)"></textarea>
+<textarea id="u" placeholder="https://... (filmin səhifəsi, YouTube, m3u8, mp4)"></textarea>
 <input id="n" placeholder="Ad (istəyə bağlı)">
 <h2>Kateqoriya</h2><div id="cats"></div>
 <input id="newcat" placeholder="Yeni kateqoriya adı">
 <button class="p" id="go">&#9654; TV-də aç</button>
 <button class="s" id="add">+ Yalnız siyahıya əlavə et</button>
 <div id="msg"></div>
+<button class="s" id="raw" style="display:none">🌐 Yenə də sayt kimi göndər</button>
 <h2>Pult</h2><div class="row">
 <button class="s" data-c="prev">&#9650;</button><button class="s" data-c="back">&#9194;</button>
 <button class="s" data-c="playpause">&#9199;</button><button class="s" data-c="fwd">&#9193;</button>
@@ -76,9 +77,9 @@ h2{font-size:16px;color:#8b93ab;margin:20px 0 10px;font-weight:600}
       cb(found);
     });
   }
-  function apiSend(url, name, cat, play, cb) {
+  function apiSend(url, name, cat, play, cb, raw) {
     if (!ROOM) {
-      req('POST', '/send', 'url=' + encodeURIComponent(url) + '&name=' + encodeURIComponent(name) + '&cat=' + encodeURIComponent(cat) + '&play=' + (play ? '1' : '0'),
+      req('POST', '/send', 'url=' + encodeURIComponent(url) + '&name=' + encodeURIComponent(name) + '&cat=' + encodeURIComponent(cat) + '&play=' + (play ? '1' : '0') + (raw ? '&raw=1' : ''),
         'application/x-www-form-urlencoded', function (s, t) { cb(parse(t)); });
       return;
     }
@@ -115,14 +116,23 @@ h2{font-size:16px;color:#8b93ab;margin:20px 0 10px;font-weight:600}
   function msg(t, ok) { var e = $('msg'); e.textContent = t; e.className = ok ? 'ok' : 'err'; }
   function loadCats() { apiCats(function (list) { if (list) { cats = []; for (var i = 0; i < list.length && i < 100; i++) cats.push(String(list[i]).slice(0, 40)); drawCats(); } }); }
 
-  function sendLink(play) {
+  var busy = false;
+  function sendLink(play, raw) {
+    if (busy) return;
     var u = $('u').value; if (!u.replace(/\s/g, '')) { msg('Link daxil et', false); return; }
     var cat = sel === NEW ? $('newcat').value.replace(/^\s+|\s+$/g, '') : sel;
     if (sel === NEW && !cat) { msg('Yeni kateqoriyanın adını yaz', false); return; }
-    msg('Göndərilir...', true);
+    $('raw').style.display = 'none';
+    msg(ROOM || raw ? 'Göndərilir...' : 'Göndərilir... Səhifə linkidirsə, video axtarılır (1 dəqiqəyə qədər çəkə bilər)', true);
+    busy = true; $('go').disabled = $('add').disabled = true;
     apiSend(u, $('n').value, cat, play, function (r) {
-      if (!r.ok) { msg(r.error || 'TV-yə qoşulmaq olmadı', false); return; }
-      msg((play ? 'TV-yə göndərildi' : 'Əlavə olundu') + ' → ' + (cat || 'Ümumi') + ' ✓', true);
+      busy = false; $('go').disabled = $('add').disabled = false;
+      if (!r.ok) {
+        msg(r.error || 'TV-yə qoşulmaq olmadı', false);
+        if (r.canRaw) { $('raw').style.display = 'block'; $('raw').onclick = function () { sendLink(play, true); }; }
+        return;
+      }
+      msg((play ? 'TV-yə göndərildi' : 'Əlavə olundu') + (r.resolved ? ' 🎬 ' + (r.name || 'video tapıldı') : '') + ' → ' + (cat || 'Ümumi') + ' ✓', true);
       for (var i = hist.length - 1; i >= 0; i--) { if (hist[i] === r.url) hist.splice(i, 1); }
       hist.unshift(r.url); if (hist.length > 8) hist.length = 8;
       sel = cat; $('newcat').value = '';
@@ -130,7 +140,7 @@ h2{font-size:16px;color:#8b93ab;margin:20px 0 10px;font-weight:600}
       if (cat && cats.indexOf(cat) < 0) cats.push(cat);
       drawHist(); drawCats(); $('u').value = ''; $('n').value = '';
       setTimeout(loadCats, 1500);
-    });
+    }, raw);
   }
   $('go').onclick = function () { sendLink(true); };
   $('add').onclick = function () { sendLink(false); };

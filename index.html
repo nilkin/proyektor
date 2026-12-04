@@ -2582,16 +2582,30 @@ var qrcode = function() {
   }
 
   // ---------- add / import ----------
-  function addLink(url, name, cat) {
-    url = trim(url); if (!url) return null;
+  function normUrl(url) {
+    url = trim(url); if (!url) return '';
     var m = url.match(/(https?|rtmp|rtsp):\/\/[^\s"'<>]+/i); if (m) url = m[0];
     if (!/^[a-z]+:\/\//i.test(url)) url = 'https://' + url;
+    return url;
+  }
+  // type: server yt-dlp ilə tapıbsa (m3u8 linkinin sonu .m3u8 olmaya bilər)
+  // page: filmin səhifəsi; stream linki köhnələndə ondan yenidən tapılır
+  function addLink(url, name, cat, type, page) {
+    url = normUrl(url); if (!url) return null;
     if (!safeUrl(url)) { toast('Bu link növü dəstəklənmir'); return null; }
     cat = ensureCat(cat || lastCat);
-    var type = detect(url);
+    type = /^(hls|video|audio)$/.test(type || '') ? type : detect(url);
     if (type === 'playlist') { importM3U(url, cat); return null; }
     var it = { url: url, name: trim(name) || niceName(url), type: type, cat: cat };
+    if (page && safeUrl(page)) { it.page = page; it.at = Date.now(); }
     store.unshift(it); save(); render(); return it;
+  }
+  // səhifə linkidir və server yt-dlp ilə video tapa bilər?
+  function canResolve(url) { return srv.on && srv.ytdlp && /^https?:/i.test(url) && detect(url) === 'web'; }
+  function resolvePage(page, cb) {
+    api('GET', '/api/resolve?url=' + encodeURIComponent(page), null, function (s, r) {
+      cb(s === 200 && r && r.ok ? r : null, r && r.error);
+    });
   }
   function importM3U(url, cat) {
     toast('Playlist yüklənir...');
@@ -2668,12 +2682,19 @@ var qrcode = function() {
     var pre = activeCat !== ALL ? activeCat : lastCat;
     pickerOpen('Hansı kateqoriyaya?', url, pre, function (cat) {
       $('url').value = '';
-      var it = addLink(url, '', cat);
-      if (it) {
+      function done(it, note) {
+        if (!it) return;
         if (activeCat !== ALL && activeCat !== cat) activeCat = cat;
-        render(); toast('"' + cat + '" kateqoriyasına əlavə olundu');
+        render(); toast(note || '"' + cat + '" kateqoriyasına əlavə olundu');
         if (playNow) open(it, [0], 0);
       }
+      var page = normUrl(url);
+      if (!canResolve(page)) { done(addLink(url, '', cat)); return; }
+      toast('🔎 Səhifədə video axtarılır...');
+      resolvePage(page, function (r, err) {
+        if (r) done(addLink(r.url, r.name, cat, r.type, page), '🎬 Video tapıldı → "' + cat + '"');
+        else done(addLink(url, '', cat), 'Video tapılmadı (' + (err || 'xəta') + '), sayt kimi əlavə olundu');
+      });
     });
   }
   $('add').onclick = function () { askAndAdd(false); };
@@ -2710,6 +2731,7 @@ var qrcode = function() {
     if (!url || !safeUrl(url)) { toast('Link düzgün deyil'); editor.idx = 1; editFocus(); return; }
     var type = detect(url);
     if (type === 'playlist') { toast('M3U playlist-i "Əlavə et" ilə yüklə'); editor.idx = 1; editFocus(); return; }
+    if (url !== it.url) { delete it.page; delete it.at; } // əl ilə dəyişilən link artıq yenilənmir
     it.url = url; it.type = type; it.name = trim($('eName').value) || niceName(url);
     save(); editClose(); render(); toast('Yadda saxlanıldı');
   }
@@ -2772,7 +2794,20 @@ var qrcode = function() {
   });
   video.addEventListener('error', function () { if (isPlaying() && video.getAttribute('src')) toast('Video açılmadı (format və ya link problemi)'); });
 
-  function open(it, q, pos) {
+  var refreshing = false;
+  function open(it, q, pos, fresh) {
+    // yt-dlp ilə tapılmış stream linkləri bir neçə saata köhnəlir: 20 dəqiqədən köhnədirsə, səhifədən yenidən tap
+    if (!fresh && it.page && srv.on && srv.ytdlp && (!it.at || Date.now() - it.at > 20 * 60000)) {
+      if (refreshing) return;
+      refreshing = true; toast('🔄 Link yenilənir...');
+      resolvePage(it.page, function (r) {
+        refreshing = false;
+        if (r) { it.url = r.url; it.type = r.type; it.at = Date.now(); save(); render(); }
+        else toast('Link yenilənmədi, köhnə link yoxlanılır');
+        open(it, q, pos, true);
+      });
+      return;
+    }
     queue = q || []; qpos = pos == null ? -1 : pos;
     if (it.type === 'youtube') {
       var id = ytId(it.url);
@@ -2876,7 +2911,7 @@ var qrcode = function() {
     for (var n = 1; n <= queue.length; n++) {
       var j = ((qpos + dir * n) % queue.length + queue.length) % queue.length;
       var it = store[queue[j]];
-      if (it && (it.type === 'hls' || it.type === 'video' || it.type === 'audio')) { qpos = j; playMedia(it); return; }
+      if (it && (it.type === 'hls' || it.type === 'video' || it.type === 'audio')) { open(it, queue, j); return; }
     }
   }
   function toggleFs() {
@@ -2979,7 +3014,9 @@ var qrcode = function() {
       var l = links[i]; if (!l || !l.url || !safeUrl(l.url)) continue;
       var c = ensureCat(l.cat || DEF);
       if (have[l.url + '|' + c]) continue;
-      store.push({ url: String(l.url), name: String(l.name || niceName(l.url)), type: detect(l.url), cat: c }); added++;
+      var ni = { url: String(l.url), name: String(l.name || niceName(l.url)), type: /^(hls|video|audio)$/.test(l.type) ? l.type : detect(l.url), cat: c };
+      if (l.page && safeUrl(l.page)) ni.page = String(l.page);
+      store.push(ni); added++;
     }
     normalize(); render(); toast(added + ' link əlavə olundu');
   }
@@ -3001,7 +3038,7 @@ var qrcode = function() {
     var x = new XMLHttpRequest(), done = false;
     function fin(s, r) { if (done) return; done = true; cb(s, r); }
     try { x.open(method, path, true); } catch (e) { fin(0, null); return; }
-    x.timeout = 40000;
+    x.timeout = 75000;
     if (body != null) x.setRequestHeader('Content-Type', 'application/json');
     x.onreadystatechange = function () {
       if (x.readyState !== 4) return;
@@ -3096,7 +3133,7 @@ var qrcode = function() {
   }
   function handleEvent(ev) {
     if (ev.event === 'link') {
-      var it = addLink(ev.url, ev.name, ev.cat);
+      var it = addLink(ev.url, ev.name, ev.cat, ev.type, ev.page);
       toast('📱 ' + (it ? it.name + ' → ' + it.cat : ev.url));
       if (it && ev.play) open(it, [0], 0);
     } else if (ev.event === 'control') remoteControl(ev.cmd);
@@ -3118,7 +3155,7 @@ var qrcode = function() {
     if (!/^https?:$/.test(location.protocol)) { noServer(); return; }
     api('GET', '/api/info', null, function (s, r) {
       if (s !== 200 || !r || r.app !== 'linktv') { startRelay(); return; }  // statik hostinq (github.io)
-      srv.on = true; srv.since = r.seq || 0;
+      srv.on = true; srv.ytdlp = !!r.ytdlp; srv.since = r.seq || 0;
       var host = location.hostname, port = location.port;
       if (!host || host === 'localhost' || host === '127.0.0.1' || host === '::1') { host = (r.ips && r.ips[0]) || host; port = String(r.port); }
       drawQr('http://' + host + (port && port !== '80' ? ':' + port : '') + '/phone');
