@@ -1,0 +1,16 @@
+LINK TV - web versiya
+
+1. Node.js qurulu olmalıdır: https://nodejs.org  (bir dəfəlik)
+2. İşə sal:
+   Windows:  start.bat faylına iki dəfə kliklə
+   Mac:      start.command faylına iki dəfə kliklə
+   Linux:    ./start.sh
+3. Açılan pəncərədə ünvan və QR kod görünəcək.
+   - TV brauzerində həmin ünvanı aç (http://192.168.x.x:8080/)
+   - Telefonla QR-ı oxut (pəncərədəki və ya TV ekranındakı), linki göndər.
+
+Telefon, TV və kompüter eyni Wi-Fi-da olmalıdır.
+Windows icazə soruşsa "Allow access" seç.
+Başqa port:  start.bat 9000
+
+GitHub Pages ilə (server lazım deyil): README.md faylına bax.

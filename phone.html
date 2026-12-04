@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Link TV - Telefon</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#141828;color:#e8ecf5;padding:22px}
+h1{margin:4px 0 4px;font-size:28px}h1 span{color:#50c8ff}.sub{color:#8b93ab;margin-bottom:22px;font-size:15px}
+textarea,input{width:100%;font-size:17px;padding:14px;border-radius:12px;border:2px solid #2c3352;background:#1d2238;color:#fff;outline:none;margin-bottom:12px}
+textarea:focus,input:focus{border-color:#50c8ff}textarea{height:100px;resize:vertical}
+button{width:100%;font-size:18px;padding:15px;border:0;border-radius:12px;color:#fff;margin-bottom:10px;font-weight:600}
+.p{background:#3d7bff}.s{background:#2c3352}.row{display:flex;gap:8px}.row button{font-size:22px;padding:12px}
+#cats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{width:auto;font-size:15px;padding:9px 15px;border-radius:20px;background:#1d2238;border:2px solid #2c3352;margin:0;font-weight:500;color:#b9c0d6}
+.chip.on{background:#50c8ff;border-color:#50c8ff;color:#0d1222;font-weight:700}.chip.new{border-style:dashed}
+#newcat{display:none}
+#msg{min-height:24px;margin:8px 0 18px;font-size:15px}.ok{color:#2ecc71}.err{color:#ff5a78}
+h2{font-size:16px;color:#8b93ab;margin:20px 0 10px;font-weight:600}
+.h{background:#1d2238;padding:12px;border-radius:10px;margin-bottom:8px;font-size:14px;word-break:break-all;color:#b9c0d6}
+#mode{font-size:12px;color:#5d6580;margin-top:24px}
+</style>
+</head>
+<body>
+<h1>Link <span>TV</span></h1><div class="sub">Linki yapışdır, kateqoriya seç və TV-yə göndər</div>
+<textarea id="u" placeholder="https://... (YouTube, m3u8, mp4, sayt)"></textarea>
+<input id="n" placeholder="Ad (istəyə bağlı)">
+<h2>Kateqoriya</h2><div id="cats"></div>
+<input id="newcat" placeholder="Yeni kateqoriya adı">
+<button class="p" id="go">&#9654; TV-də aç</button>
+<button class="s" id="add">+ Yalnız siyahıya əlavə et</button>
+<div id="msg"></div>
+<h2>Pult</h2><div class="row">
+<button class="s" data-c="prev">&#9650;</button><button class="s" data-c="back">&#9194;</button>
+<button class="s" data-c="playpause">&#9199;</button><button class="s" data-c="fwd">&#9193;</button>
+<button class="s" data-c="next">&#9660;</button><button class="s" data-c="stop">&#9632;</button></div>
+<h2>Son göndərilənlər</h2><div id="hist"></div>
+<div id="mode"></div>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, NEW = '__new__';
+  var hist = [], cats = [], sel = '';
+  try { hist = JSON.parse(localStorage.getItem('ltv_h') || '[]'); sel = localStorage.getItem('ltv_cat') || ''; } catch (e) {}
+
+  // ---- nəqliyyat: ?room=... varsa ntfy.sh relay (GitHub Pages), yoxsa server.js ----
+  var m = location.search.match(/[?&]room=([a-z0-9]{8,64})/i);
+  var ROOM = m ? m[1].toLowerCase() : '';
+  var RELAY = 'https://ntfy.sh/linktv-' + ROOM;
+  $('mode').textContent = ROOM ? 'Otaq: ' + ROOM + ' (internet üzərindən)' : 'Yerli server rejimi';
+
+  function req(method, url, body, type, cb) {
+    var x = new XMLHttpRequest(); x.open(method, url, true);
+    if (type) x.setRequestHeader('Content-Type', type);
+    x.onreadystatechange = function () { if (x.readyState === 4) cb(x.status, x.responseText); };
+    x.onerror = function () { cb(0, ''); };
+    x.send(body);
+  }
+  function parse(t) { try { return JSON.parse(t); } catch (e) { return {}; } }
+  function extractUrl(text) {
+    text = String(text || '').replace(/^\s+|\s+$/g, '');
+    var mm = text.match(/(https?|rtmp|rtsp):\/\/[^\s"'<>]+/i);
+    if (mm) return mm[0];
+    if (/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(text)) return 'https://' + text;
+    return '';
+  }
+
+  function apiCats(cb) {
+    if (!ROOM) { req('GET', '/cats', null, null, function (s, t) { cb(parse(t).cats); }); return; }
+    // TV kateqoriyaları otağa göndərir: ən sonuncunu götür
+    req('GET', RELAY + '/json?poll=1&since=12h', null, null, function (s, t) {
+      var lines = String(t || '').split('\n'), found = null, i, d, mm;
+      for (i = 0; i < lines.length; i++) {
+        d = parse(lines[i]); if (d.event !== 'message') continue;
+        mm = parse(d.message); if (mm.t === 'cats' && mm.cats && mm.cats.length !== undefined) found = mm.cats;
+      }
+      cb(found);
+    });
+  }
+  function apiSend(url, name, cat, play, cb) {
+    if (!ROOM) {
+      req('POST', '/send', 'url=' + encodeURIComponent(url) + '&name=' + encodeURIComponent(name) + '&cat=' + encodeURIComponent(cat) + '&play=' + (play ? '1' : '0'),
+        'application/x-www-form-urlencoded', function (s, t) { cb(parse(t)); });
+      return;
+    }
+    var u = extractUrl(url);
+    if (!u) { cb({ ok: false, error: 'Link tapılmadı' }); return; }
+    req('POST', RELAY, JSON.stringify({ t: 'link', url: u, name: String(name).slice(0, 200), cat: String(cat).slice(0, 40), play: play }), null,
+      function (s) { cb(s === 200 ? { ok: true, url: u } : { ok: false, error: 'Göndərmək olmadı (internet?)' }); });
+  }
+  function apiControl(cmd, cb) {
+    if (!ROOM) { req('GET', '/control?cmd=' + cmd, null, null, function (s, t) { cb(!!parse(t).ok); }); return; }
+    req('POST', RELAY, JSON.stringify({ t: 'control', cmd: cmd }), null, function (s) { cb(s === 200); });
+  }
+
+  // ---- interfeys ----
+  function drawHist() {
+    var h = $('hist'); h.innerHTML = '';
+    for (var i = 0; i < hist.length; i++) {
+      var d = document.createElement('div'); d.className = 'h'; d.textContent = hist[i]; d.setAttribute('data-u', hist[i]);
+      d.onclick = function () { $('u').value = this.getAttribute('data-u'); }; h.appendChild(d);
+    }
+  }
+  function drawCats() {
+    var c = $('cats'); c.innerHTML = ''; var list = cats.concat([NEW]);
+    if (sel !== NEW && cats.indexOf(sel) < 0) sel = cats.length ? cats[0] : NEW;
+    for (var i = 0; i < list.length; i++) {
+      var b = document.createElement('button');
+      b.className = 'chip' + (list[i] === NEW ? ' new' : '') + (list[i] === sel ? ' on' : '');
+      b.textContent = list[i] === NEW ? '+ Yeni' : list[i]; b.setAttribute('data-v', list[i]);
+      b.onclick = function () { sel = this.getAttribute('data-v'); drawCats(); if (sel === NEW) $('newcat').focus(); };
+      c.appendChild(b);
+    }
+    $('newcat').style.display = sel === NEW ? 'block' : 'none';
+  }
+  function msg(t, ok) { var e = $('msg'); e.textContent = t; e.className = ok ? 'ok' : 'err'; }
+  function loadCats() { apiCats(function (list) { if (list) { cats = []; for (var i = 0; i < list.length && i < 100; i++) cats.push(String(list[i]).slice(0, 40)); drawCats(); } }); }
+
+  function sendLink(play) {
+    var u = $('u').value; if (!u.replace(/\s/g, '')) { msg('Link daxil et', false); return; }
+    var cat = sel === NEW ? $('newcat').value.replace(/^\s+|\s+$/g, '') : sel;
+    if (sel === NEW && !cat) { msg('Yeni kateqoriyanın adını yaz', false); return; }
+    msg('Göndərilir...', true);
+    apiSend(u, $('n').value, cat, play, function (r) {
+      if (!r.ok) { msg(r.error || 'TV-yə qoşulmaq olmadı', false); return; }
+      msg((play ? 'TV-yə göndərildi' : 'Əlavə olundu') + ' → ' + (cat || 'Ümumi') + ' ✓', true);
+      for (var i = hist.length - 1; i >= 0; i--) { if (hist[i] === r.url) hist.splice(i, 1); }
+      hist.unshift(r.url); if (hist.length > 8) hist.length = 8;
+      sel = cat; $('newcat').value = '';
+      try { localStorage.setItem('ltv_h', JSON.stringify(hist)); localStorage.setItem('ltv_cat', cat); } catch (e) {}
+      if (cat && cats.indexOf(cat) < 0) cats.push(cat);
+      drawHist(); drawCats(); $('u').value = ''; $('n').value = '';
+      setTimeout(loadCats, 1500);
+    });
+  }
+  $('go').onclick = function () { sendLink(true); };
+  $('add').onclick = function () { sendLink(false); };
+  var bs = document.querySelectorAll('[data-c]');
+  for (var i = 0; i < bs.length; i++) {
+    bs[i].onclick = function () { apiControl(this.getAttribute('data-c'), function (ok) { if (!ok) msg('TV tətbiqi açıq deyil', false); }); };
+  }
+  drawHist(); drawCats(); loadCats();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+services:
+  linktv:
+    build: .
+    container_name: linktv
+    restart: unless-stopped
+    ports:
+      - "${LINKTV_PORT:-8090}:8080"
+    environment:
+      # Kompüterin Wi-Fi/LAN IP-si (QR kod üçün). Başqa şəbəkədə dəyiş: LINKTV_HOST=192.168.x.x docker compose up -d
+      PUBLIC_HOST: "${LINKTV_HOST:-192.168.11.55}"
+      PUBLIC_PORT: "${LINKTV_PORT:-8090}"
