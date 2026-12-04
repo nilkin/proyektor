@@ -69,6 +69,12 @@
   .popt .cnt { color: #8b93ab; font-size: 24px; margin-left: 10px; }
   #pNew { width: 100%; flex-shrink: 0; }
   .pHint { color: #6b7391; font-size: 22px; margin-top: 22px; }
+  #editor { position: absolute; inset: 0; background: rgba(8,10,20,.82); display: none; align-items: center; justify-content: center; z-index: 6; }
+  #editor label { display: block; color: #8b93ab; font-size: 24px; margin: 18px 0 8px; }
+  #editor input { width: 100%; }
+  #editor .ebtns { display: flex; gap: 16px; margin-top: 30px; }
+  #editor .ebtns button { flex: 1; padding: 18px; }
+  #eSave { background: #3d7bff; }
 
   #player { position: absolute; inset: 0; background: #000; display: none; z-index: 8; }
   #player video, #player iframe { width: 100%; height: 100%; border: 0; background: #000; }
@@ -102,7 +108,7 @@
   </div>
   <div id="tabs"></div>
   <div id="list"></div>
-  <div class="hint">Klaviatura: ↑↓←→ hərəkət · Enter aç · <b style="background:#c0392b">Delete</b> sil · <b style="background:#27ae60">T</b> yuxarı daşı · <b style="background:#c9a400">K</b> kateqoriyanı dəyiş · Esc geri<br>
+  <div class="hint">Klaviatura: ↑↓←→ hərəkət · Enter aç · <b style="background:#c0392b">Delete</b> sil · <b style="background:#27ae60">T</b> yuxarı daşı · <b style="background:#c9a400">K</b> kateqoriyanı dəyiş · <b style="background:#2e6bd8">E</b> redaktə · Esc geri<br>
     Kateqoriya sətrində <b style="background:#c0392b">Delete</b> kateqoriyanı silir · Pleyerdə: Space pauza, ←→ 10 san, ↑↓ kanal, F tam ekran · TV pultunun rəngli düymələri də işləyir</div>
 </div>
 
@@ -126,6 +132,16 @@
     <div id="pSub"></div>
     <div id="pList"></div>
     <div class="pHint">↑↓ seç · Enter təsdiq · Esc ləğv · və ya siçanla seç</div>
+  </div>
+</div>
+
+<div id="editor">
+  <div class="pbox">
+    <h2>Linki redaktə et</h2>
+    <label for="eName">Ad</label><input id="eName" placeholder="Ad (boş qalsa linkdən götürülür)">
+    <label for="eUrl">Link</label><input id="eUrl" type="url" placeholder="https://...">
+    <div class="ebtns"><button id="eSave">✓ Yadda saxla</button><button id="eCancel">Ləğv et</button></div>
+    <div class="pHint">↑↓ seç · Enter təsdiq · Esc ləğv</div>
   </div>
 </div>
 
@@ -2447,7 +2463,7 @@ var qrcode = function() {
 <script>
 (function () {
   var KEY = { LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40, OK: 13, BACK: 461, ESC: 27, BKSP: 8, DEL: 46, SPACE: 32,
-              RED: 403, GREEN: 404, YELLOW: 405, BLUE: 406, T: 84, K: 75, F: 70,
+              RED: 403, GREEN: 404, YELLOW: 405, BLUE: 406, T: 84, K: 75, F: 70, E: 69,
               PLAY: 415, PAUSE: 19, PLAYPAUSE: 10252, STOP: 413, FF: 417, RW: 412 };
   var ALL = '*', DEF = 'Ümumi';
   var $ = function (id) { return document.getElementById(id); };
@@ -2541,7 +2557,7 @@ var qrcode = function() {
         '<span class="name">' + esc(it.name) + '</span>' +
         (activeCat === ALL ? '<span class="cat">' + esc(it.cat) + '</span>' : '') +
         '<span class="url">' + esc(it.url) + '</span>' +
-        '<span class="acts"><span data-a="cat" title="Kateqoriyanı dəyiş">📁</span><span data-a="top" title="Yuxarı daşı">⬆</span><span data-a="del" title="Sil">🗑</span></span></div>';
+        '<span class="acts"><span data-a="edit" title="Redaktə et">✏️</span><span data-a="cat" title="Kateqoriyanı dəyiş">📁</span><span data-a="top" title="Yuxarı daşı">⬆</span><span data-a="del" title="Sil">🗑</span></span></div>';
     }
     $('list').innerHTML = html;
     if (zone === 'list' && !view.length) zone = 'tabs';
@@ -2669,6 +2685,50 @@ var qrcode = function() {
       it.cat = cat; save(); render(); toast('"' + cat + '" kateqoriyasına köçürüldü');
     });
   }
+  // ---------- redaktə ----------
+  var editor = { si: -1, idx: 0, back: 'list' };
+  function editEls() { return [$('eName'), $('eUrl'), $('eSave'), $('eCancel')]; }
+  function editItem(si) {
+    var it = store[si]; if (!it) return;
+    editor.si = si; editor.back = zone; editor.idx = 0; zone = 'editor';
+    $('eName').value = it.name; $('eUrl').value = it.url;
+    $('editor').style.display = 'flex';
+    editFocus();
+  }
+  function editFocus() {
+    var els = editEls(), i;
+    for (i = 0; i < els.length; i++) els[i].className = els[i].className.replace(/\s*focus/g, '');
+    var el = els[editor.idx]; el.className += ' focus';
+    if (el.tagName === 'INPUT') el.focus(); else if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  }
+  function editClose() { $('editor').style.display = 'none'; zone = editor.back; editor.si = -1; applyFocus(); }
+  function editSave() {
+    var it = store[editor.si]; if (!it) { editClose(); return; }
+    var url = trim($('eUrl').value), m = url.match(/(https?|rtmp|rtsp):\/\/[^\s"'<>]+/i);
+    if (m) url = m[0];
+    if (url && !/^[a-z]+:\/\//i.test(url)) url = 'https://' + url;
+    if (!url || !safeUrl(url)) { toast('Link düzgün deyil'); editor.idx = 1; editFocus(); return; }
+    var type = detect(url);
+    if (type === 'playlist') { toast('M3U playlist-i "Əlavə et" ilə yüklə'); editor.idx = 1; editFocus(); return; }
+    it.url = url; it.type = type; it.name = trim($('eName').value) || niceName(url);
+    save(); editClose(); render(); toast('Yadda saxlanıldı');
+  }
+  function editorKey(k) {
+    if (k === KEY.ESC || k === KEY.BACK) editClose();
+    else if (k === KEY.UP) { if (editor.idx > 0) editor.idx--; editFocus(); }
+    else if (k === KEY.DOWN) { if (editor.idx < 3) editor.idx++; editFocus(); }
+    else if (k === KEY.LEFT && editor.idx === 3) { editor.idx = 2; editFocus(); }
+    else if (k === KEY.RIGHT && editor.idx === 2) { editor.idx = 3; editFocus(); }
+    else if (k === KEY.OK) { if (editor.idx === 3) editClose(); else editSave(); }
+    else return false;
+    return true;
+  }
+  $('eSave').onclick = editSave;
+  $('eCancel').onclick = editClose;
+  $('editor').onclick = function (e) { if (e.target === this) editClose(); };
+  $('eName').onfocus = function () { if (zone === 'editor' && editor.idx !== 0) { editor.idx = 0; editFocus(); } };
+  $('eUrl').onfocus = function () { if (zone === 'editor' && editor.idx !== 1) { editor.idx = 1; editFocus(); } };
+
   function delItem(si) { store.splice(si, 1); save(); render(); toast('Silindi'); }
   function topItem(si) { var t = store.splice(si, 1)[0]; store.unshift(t); save(); listIdx = 0; render(); }
   function deleteCat(c) {
@@ -2690,7 +2750,8 @@ var qrcode = function() {
     if (!t || t === this) return;
     listIdx = +t.getAttribute('data-v'); zone = 'list';
     var si = view[listIdx];
-    if (act === 'cat') moveItem(si);
+    if (act === 'edit') editItem(si);
+    else if (act === 'cat') moveItem(si);
     else if (act === 'top') topItem(si);
     else if (act === 'del') delItem(si);
     else open(store[si], view.slice(), listIdx);
@@ -2852,6 +2913,7 @@ var qrcode = function() {
   document.addEventListener('keydown', function (e) {
     var k = e.keyCode;
     if (isPlaying()) { if (playerKey(k, e)) e.preventDefault(); return; }
+    if (zone === 'editor') { if (editorKey(k)) e.preventDefault(); return; }
     if (zone === 'picker') {
       if (k === KEY.UP || k === KEY.DOWN || k === KEY.OK || k === KEY.BACK || k === KEY.ESC) { e.preventDefault(); pickerKey(k); }
       return;
@@ -2885,6 +2947,7 @@ var qrcode = function() {
       else if (k === KEY.RED || k === KEY.DEL) delItem(si);
       else if ((k === KEY.GREEN || k === KEY.T) && listIdx > 0) topItem(si);
       else if (k === KEY.YELLOW || k === KEY.K) moveItem(si);
+      else if (k === KEY.BLUE || k === KEY.E) editItem(si);
       else if (k === KEY.BACK || k === KEY.ESC || k === KEY.BKSP) { zone = 'tabs'; applyFocus(); }
       else return;
       e.preventDefault();
@@ -3070,7 +3133,7 @@ var qrcode = function() {
     if (!m) return '';
     try { return decodeURIComponent(m[1].replace(/\+/g, ' ')); } catch (e) { return m[1]; }
   }
-  var file = location.pathname.split('/').pop() || 'linktv.html';
+  var file = location.pathname.split('/').pop() || location.pathname;
   $('sampleUrl').textContent = file + '?url=https://...&cat=Filmlər';
 
   if (!store.length && lsGet('linktv_web_init', '') !== '1') {
