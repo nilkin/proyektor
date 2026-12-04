@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Link TV - Telefon</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#141828">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#141828;color:#e8ecf5;padding:22px}
 h1{margin:4px 0 4px;font-size:28px}h1 span{color:#50c8ff}.sub{color:#8b93ab;margin-bottom:22px;font-size:15px}
@@ -19,11 +22,18 @@ button:disabled{opacity:.5}button{width:100%;font-size:18px;padding:15px;border:
 h2{font-size:16px;color:#8b93ab;margin:20px 0 10px;font-weight:600}
 .h{background:#1d2238;padding:12px;border-radius:10px;margin-bottom:8px;font-size:14px;word-break:break-all;color:#b9c0d6}
 #mode{font-size:12px;color:#5d6580;margin-top:24px}
+#paste{display:none;margin-top:-4px}
+#noroom{display:none;background:#3a2030;border-radius:12px;padding:14px;margin-bottom:16px;font-size:15px;color:#ffb3c4}
+details{margin-top:22px;background:#1d2238;border-radius:12px;padding:12px 14px;font-size:14px;color:#b9c0d6;line-height:1.55}
+summary{font-weight:600;color:#e8ecf5;cursor:pointer}details ol{padding-left:20px;margin:8px 0}
+code{background:#141828;padding:2px 5px;border-radius:5px;word-break:break-all;font-size:12px}
 </style>
 </head>
 <body>
 <h1>Link <span>TV</span></h1><div class="sub">Linki yapışdır, kateqoriya seç və TV-yə göndər</div>
+<div id="noroom">TV ilə əlaqə yoxdur. Əvvəlcə TV ekranındakı QR kodu bu telefonla bir dəfə oxut.</div>
 <textarea id="u" placeholder="https://... (filmin səhifəsi, YouTube, m3u8, mp4)"></textarea>
+<button class="s" id="paste">📋 Kopyalanmış linki yapışdır</button>
 <input id="n" placeholder="Ad (istəyə bağlı)">
 <h2>Kateqoriya</h2><div id="cats"></div>
 <input id="newcat" placeholder="Yeni kateqoriya adı">
@@ -36,6 +46,21 @@ h2{font-size:16px;color:#8b93ab;margin:20px 0 10px;font-weight:600}
 <button class="s" data-c="playpause">&#9199;</button><button class="s" data-c="fwd">&#9193;</button>
 <button class="s" data-c="next">&#9660;</button><button class="s" data-c="stop">&#9632;</button></div>
 <h2>Son göndərilənlər</h2><div id="hist"></div>
+<div id="help" style="display:none">
+<details><summary>📱 Android: "Paylaş" menyusuna əlavə et</summary><ol>
+<li>Bu səhifəni <b>Chrome</b>-da aç (QR-dan açılıbsa, artıq açıqdır).</li>
+<li>Sağ yuxarıda <b>⋮</b> → <b>Ana ekrana əlavə et</b> / <b>Tətbiqi quraşdır</b>.</li>
+<li>Bundan sonra istənilən tətbiqdə (YouTube, Chrome, Telegram...) <b>Paylaş</b> → <b>Link TV</b> seç. Link bura gəlir, <b>TV-də aç</b> bas.</li>
+</ol></details>
+<details><summary>🍏 iPhone: "Paylaş" menyusuna əlavə et (Qısayol)</summary><ol>
+<li>Bu səhifəni <b>Safari</b>-də bir dəfə aç (QR-ı kamera ilə oxutmaq kifayətdir).</li>
+<li><b>Qısayollar</b> (Shortcuts) tətbiqini aç → <b>+</b> (yeni qısayol).</li>
+<li>Ən üstdə ⓘ (və ya ayarlar) → <b>Paylaşım vərəqində göstər</b> (Show in Share Sheet) aktiv et. Qəbul edilən növ: <b>URL</b> və <b>Mətn</b>.</li>
+<li>Əməliyyat əlavə et: <b>URL Kodla</b> (URL Encode), giriş: <b>Qısayol girişi</b> (Shortcut Input).</li>
+<li>Əməliyyat əlavə et: <b>URL-ləri aç</b> (Open URLs). Ünvan olaraq yaz:<br><code id="scUrl"></code><br>və sonuna <b>Kodlanmış mətn</b> dəyişənini əlavə et.</li>
+<li>Qısayola ad ver: <b>Link TV</b>. Bundan sonra <b>Paylaş</b> → <b>Link TV</b>.</li>
+</ol></details>
+</div>
 <div id="mode"></div>
 <script>
 (function () {
@@ -44,10 +69,34 @@ h2{font-size:16px;color:#8b93ab;margin:20px 0 10px;font-weight:600}
   try { hist = JSON.parse(localStorage.getItem('ltv_h') || '[]'); sel = localStorage.getItem('ltv_cat') || ''; } catch (e) {}
 
   // ---- nəqliyyat: ?room=... varsa ntfy.sh relay (GitHub Pages), yoxsa server.js ----
-  var m = location.search.match(/[?&]room=([a-z0-9]{8,64})/i);
-  var ROOM = m ? m[1].toLowerCase() : '';
+  // Otaq QR-dan gəlir və yadda saxlanır: "Paylaş" menyusundan açılanda (?url=...) QR olmur
+  function qp(name) {
+    var mm = location.search.match(new RegExp('[?&]' + name + '=([^&]*)'));
+    if (!mm) return '';
+    try { return decodeURIComponent(mm[1].replace(/\+/g, ' ')); } catch (e) { return mm[1]; }
+  }
+  var HTTPS = location.protocol === 'https:';
+  var ROOM = qp('room').toLowerCase();
+  if (!/^[a-z0-9]{8,64}$/.test(ROOM)) ROOM = '';
+  try {
+    if (ROOM) localStorage.setItem('ltv_room', ROOM);
+    else if (HTTPS) ROOM = localStorage.getItem('ltv_room') || '';   // github.io: yadda saxlanmış otaq
+  } catch (e) {}
   var RELAY = 'https://ntfy.sh/linktv-' + ROOM;
   $('mode').textContent = ROOM ? 'Otaq: ' + ROOM + ' (internet üzərindən)' : 'Yerli server rejimi';
+  if (HTTPS && !ROOM) $('noroom').style.display = 'block';
+  if (HTTPS) {
+    $('help').style.display = 'block';
+    $('scUrl').textContent = location.href.split('?')[0].split('#')[0] + '?url=';
+  }
+
+  // "Paylaş" menyusundan gələn link (Android share_target: title/text/url; iOS Qısayol: url)
+  var shared = qp('url') || qp('text') || '';
+  var sharedTitle = qp('title');
+  if (qp('room') || shared) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+
+  // Android-də "Paylaş" menyusunda görünmək üçün (yalnız HTTPS)
+  if (HTTPS && navigator.serviceWorker) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
 
   function req(method, url, body, type, cb) {
     var x = new XMLHttpRequest(); x.open(method, url, true);
@@ -119,6 +168,7 @@ h2{font-size:16px;color:#8b93ab;margin:20px 0 10px;font-weight:600}
   var busy = false;
   function sendLink(play, raw) {
     if (busy) return;
+    if (HTTPS && !ROOM) { msg('Əvvəlcə TV ekranındakı QR kodu bu telefonla oxut', false); return; }
     var u = $('u').value; if (!u.replace(/\s/g, '')) { msg('Link daxil et', false); return; }
     var cat = sel === NEW ? $('newcat').value.replace(/^\s+|\s+$/g, '') : sel;
     if (sel === NEW && !cat) { msg('Yeni kateqoriyanın adını yaz', false); return; }
@@ -148,7 +198,26 @@ h2{font-size:16px;color:#8b93ab;margin:20px 0 10px;font-weight:600}
   for (var i = 0; i < bs.length; i++) {
     bs[i].onclick = function () { apiControl(this.getAttribute('data-c'), function (ok) { if (!ok) msg('TV tətbiqi açıq deyil', false); }); };
   }
+  // 📋 Yapışdır: buferdəki linki bir toxunuşla qoy (yalnız HTTPS-də işləyir)
+  if (HTTPS && navigator.clipboard && navigator.clipboard.readText) {
+    $('paste').style.display = 'block';
+    $('paste').onclick = function () {
+      navigator.clipboard.readText().then(function (t) {
+        if (!t || !t.replace(/\s/g, '')) { msg('Buferdə heç nə yoxdur', false); return; }
+        $('u').value = t; msg(extractUrl(t) ? 'Link yapışdırıldı, indi "TV-də aç" bas' : 'Yapışdırıldı, amma link tapılmadı', !!extractUrl(t));
+      }, function () { msg('Buferi oxumağa icazə verilmədi. Sahəyə uzun bas → Yapışdır', false); });
+    };
+  }
+
   drawHist(); drawCats(); loadCats();
+
+  if (shared) {
+    var su = extractUrl(shared) || extractUrl(qp('text'));
+    $('u').value = su || shared;
+    if (sharedTitle && !$('n').value) $('n').value = sharedTitle.slice(0, 200);
+    msg(su ? '🔗 Link gəldi. Kateqoriyanı seç və "TV-də aç" bas' : 'Paylaşılan mətndə link tapılmadı', !!su);
+    try { $('go').focus(); } catch (e) {}
+  }
 })();
 </script>
 </body>

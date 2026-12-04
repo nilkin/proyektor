@@ -3050,7 +3050,7 @@ var qrcode = function() {
   }
   function pushCats() {
     if (srv.on) api('POST', '/api/cats', { cats: cats }, function () {});
-    else if (relay.topic) { clearTimeout(relay.catT); relay.catT = setTimeout(function () { relayPublish({ t: 'cats', cats: cats }); }, 800); }
+    if (relay.topic) { clearTimeout(relay.catT); relay.catT = setTimeout(function () { relayPublish({ t: 'cats', cats: cats }); }, 800); }
   }
 
   // ---------- server olmadan (GitHub Pages): ntfy.sh relay ----------
@@ -3075,8 +3075,18 @@ var qrcode = function() {
     relay.seen[d.id] = 1; relay.lastId = d.id;
     try { m = JSON.parse(d.message); } catch (e) { return; }
     if (!m) return;
-    if (m.t === 'link' && typeof m.url === 'string')
-      handleEvent({ event: 'link', url: m.url, name: String(m.name || '').slice(0, 200), cat: String(m.cat || '').slice(0, 40), play: m.play !== false });
+    if (m.t === 'link' && typeof m.url === 'string') {
+      var ev = { event: 'link', url: m.url, name: String(m.name || '').slice(0, 200), cat: String(m.cat || '').slice(0, 40), play: m.play !== false };
+      var page = normUrl(m.url);
+      if (!canResolve(page)) { handleEvent(ev); return; }
+      // Docker/server rejimi: səhifə linkidirsə, server yt-dlp ilə videonu tapsın
+      toast('📱 🔎 Səhifədə video axtarılır...');
+      resolvePage(page, function (r, err) {
+        if (r) { ev.url = r.url; ev.type = r.type; ev.page = page; ev.name = ev.name || r.name; }
+        else toast('Video tapılmadı (' + (err || 'xəta') + '), sayt kimi əlavə olunur');
+        handleEvent(ev);
+      });
+    }
     else if (m.t === 'control' && /^(playpause|stop|next|prev|fwd|back)$/.test(m.cmd))
       handleEvent({ event: 'control', cmd: m.cmd });
   }
@@ -3095,10 +3105,12 @@ var qrcode = function() {
     };
     x.send();
   }
-  function startRelay() {
+  // phoneBase: telefon səhifəsinin HTTPS ünvanı (Docker rejimində github.io; Paylaş menyusu yalnız HTTPS-də işləyir)
+  function startRelay(phoneBase) {
     var room = roomId();
     relay.topic = 'linktv-' + room;
-    var base = location.href.split('#')[0].split('?')[0].replace(/[^\/]*$/, '');
+    var base = phoneBase || location.href.split('#')[0].split('?')[0].replace(/[^\/]*$/, '');
+    if (!/\/$/.test(base)) base += '/';
     drawQr(base + 'phone.html?room=' + room);
     qrStatus('Qoşulur...');
     if (window.EventSource) {
@@ -3141,12 +3153,12 @@ var qrcode = function() {
   function poll() {
     api('GET', '/api/poll?since=' + srv.since, null, function (s, r) {
       if (s === 200 && r && r.events) {
-        srv.fails = 0; qrStatus('Telefon bu şəbəkədə olmalıdır');
+        srv.fails = 0; if (!relay.topic) qrStatus('Telefon bu şəbəkədə olmalıdır');
         for (var i = 0; i < r.events.length; i++) { srv.since = Math.max(srv.since, r.events[i].id); handleEvent(r.events[i]); }
         if (r.seq < srv.since) srv.since = r.seq; // server yenidən başladılıb
         setTimeout(poll, 30);
       } else {
-        srv.fails++; qrStatus('Serverlə əlaqə kəsildi, yenidən qoşulur...');
+        srv.fails++; if (!relay.topic) qrStatus('Serverlə əlaqə kəsildi, yenidən qoşulur...');
         setTimeout(poll, Math.min(15000, 1500 * srv.fails));
       }
     });
@@ -3158,9 +3170,12 @@ var qrcode = function() {
       srv.on = true; srv.ytdlp = !!r.ytdlp; srv.since = r.seq || 0;
       var host = location.hostname, port = location.port;
       if (!host || host === 'localhost' || host === '127.0.0.1' || host === '::1') { host = (r.ips && r.ips[0]) || host; port = String(r.port); }
+      poll();
+      // PAGES_URL verilibsə: QR HTTPS telefon səhifəsinə (Paylaş menyusu, 📋 yapışdır işləyir), linklər relay ilə gəlir
+      if (r.pages && /^https:\/\//.test(r.pages)) { startRelay(r.pages); return; }
       drawQr('http://' + host + (port && port !== '80' ? ':' + port : '') + '/phone');
       qrStatus('Telefon bu şəbəkədə olmalıdır');
-      pushCats(); poll();
+      pushCats();
     });
   }
 

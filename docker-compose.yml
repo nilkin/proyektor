@@ -9,3 +9,6 @@ services:
       # Kompüterin Wi-Fi/LAN IP-si (QR kod üçün). Başqa şəbəkədə dəyiş: LINKTV_HOST=192.168.x.x docker compose up -d
       PUBLIC_HOST: "${LINKTV_HOST:-192.168.11.55}"
       PUBLIC_PORT: "${LINKTV_PORT:-8090}"
+      # Telefon səhifəsinin HTTPS ünvanı: "Paylaş" menyusu və 📋 yapışdır yalnız HTTPS-də işləyir.
+      # Boş qoysan, QR yerli http://.../phone səhifəsinə aparır (relay istifadə olunmur).
+      PAGES_URL: "${LINKTV_PAGES:-https://nilkin.github.io/proyektor/}"

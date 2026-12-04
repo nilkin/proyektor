@@ -1,0 +1,19 @@
+{
+  "name": "Link TV",
+  "short_name": "Link TV",
+  "description": "Linki telefondan TV-yə göndər",
+  "start_url": "phone.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#141828",
+  "theme_color": "#141828",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ],
+  "share_target": {
+    "action": "phone.html",
+    "method": "GET",
+    "params": { "title": "title", "text": "text", "url": "url" }
+  }
+}

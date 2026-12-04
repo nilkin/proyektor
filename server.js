@@ -24,6 +24,7 @@ var HTML_FILE = path.join(__dirname, 'index.html');
 var PHONE_FILE = path.join(__dirname, 'phone.html');
 var PUBLIC_HOST = process.env.PUBLIC_HOST || '';                          // məs. 192.168.1.10 (Docker üçün)
 var PUBLIC_PORT = parseInt(process.env.PUBLIC_PORT || '', 10) || PORT;   // host-dakı port (Docker -p)
+var PAGES_URL = process.env.PAGES_URL || '';  // telefon səhifəsinin HTTPS ünvanı (məs. https://user.github.io/repo/)
 
 var events = [];        // son hadisələr (link, control)
 var seq = 0;
@@ -196,7 +197,7 @@ var server = http.createServer(function (req, res) {
     return;
   }
 
-  if (p === '/api/info') { json(res, 200, { app: 'linktv', ips: lanIps(), port: PUBLIC_PORT, seq: seq, ytdlp: ytdlpOk }); return; }
+  if (p === '/api/info') { json(res, 200, { app: 'linktv', ips: lanIps(), port: PUBLIC_PORT, seq: seq, ytdlp: ytdlpOk, pages: PAGES_URL }); return; }
 
   // TV-nin özü üçün: səhifə linkindən stream linki (həm də köhnəlmiş linki yeniləmək üçün)
   if (p === '/api/resolve') {
