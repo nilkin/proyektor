@@ -31,6 +31,7 @@ var cssRules = [
   [/var\(--/g, 'CSS dəyişənləri Chrome 49+'],
   [/aspect-ratio\s*:/g, '`aspect-ratio` Chrome 88+'],
   [/:is\(|:where\(|:has\(/g, '`:is/:where/:has` yeni seçicilərdir'],
+  [/\$\d/g, 'əvəzləmədən qalmış `$1`: xüsusiyyət adı pozulur və qayda atılır (məs. -webkit-transform-origin)'],
   [/(^|[\s;{])display:\s*flex;/g, null] // aşağıda ayrıca yoxlanır
 ];
 cssRules.forEach(function (r) {

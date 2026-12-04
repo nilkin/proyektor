@@ -10,41 +10,41 @@
   html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #141828;
     color: #e8ecf5; font-family: "LG Smart UI", "Segoe UI", Roboto, Arial, sans-serif; }
   /* 1920x1080 səhnə, istənilən ekrana uyğun miqyaslanır */
-  #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px;$1-webkit-transform-origin: 0 0; transform-origin: 0 0; overflow: hidden; }
-  #home { padding: 60px 620px 50px 110px; height: 100%;$1display: -webkit-flex; display: flex;$1-webkit-flex-direction: column; flex-direction: column; }
+  #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; -webkit-transform-origin: 0 0; transform-origin: 0 0; overflow: hidden; }
+  #home { padding: 60px 620px 50px 110px; height: 100%; display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-orient: vertical; -webkit-flex-direction: column; flex-direction: column; }
   h1 { margin: 0 0 6px; font-size: 60px; letter-spacing: 1px; }
   h1 span { color: #50c8ff; } h1 small { font-size: 24px; color: #8b93ab; font-weight: normal; margin-left: 12px; }
   .sub { color: #8b93ab; font-size: 26px; margin-bottom: 30px; }
-  .row {$1display: -webkit-flex; display: flex; margin-bottom: 26px; }
+  .row { display: -webkit-box; display: -webkit-flex; display: flex; margin-bottom: 26px; }
   input { font-size: 32px; padding: 20px 26px; border-radius: 14px; border: 3px solid #2c3352;
     background: #1d2238; color: #fff; outline: none; font-family: inherit; }
-  .row input {$1-webkit-flex: 1; flex: 1; }
+  .row input { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; }
   button { font-size: 30px; padding: 0 36px; border-radius: 14px; border: 3px solid transparent;
     background: #2c3352; color: #fff; cursor: pointer; font-family: inherit; }
-  button:hover, .tab:hover, .item:hover, .popt:hover {$1-webkit-filter: brightness(1.2); filter: brightness(1.2); }
+  button:hover, .tab:hover, .item:hover, .popt:hover { -webkit-filter: brightness(1.2); filter: brightness(1.2); }
   .focus { border-color: #50c8ff !important; box-shadow: 0 0 0 6px rgba(80,200,255,.25); }
 
-  #tabs {$1display: -webkit-flex; display: flex; margin-bottom: 22px; overflow: hidden; white-space: nowrap;$1-webkit-flex-shrink: 0; flex-shrink: 0; }
+  #tabs { display: -webkit-box; display: -webkit-flex; display: flex; margin-bottom: 22px; overflow: hidden; white-space: nowrap; -webkit-flex-shrink: 0; flex-shrink: 0; }
   .tab { font-size: 26px; padding: 12px 26px; border-radius: 40px; background: #1d2238; border: 3px solid transparent; color: #b9c0d6; cursor: pointer; }
   .tab.active { background: #50c8ff; color: #0d1222; font-weight: bold; }
   .tab .cnt { opacity: .65; margin-left: 8px; font-size: 22px; }
   .tab .tdel { margin-left: 12px; font-size: 22px; padding: 0 8px; border-radius: 20px; opacity: .6; }
   .tab .tdel:hover { opacity: 1; background: rgba(0,0,0,.18); }
   #confirm { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(8,10,20,.82); display: none;
-             -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; z-index: 6; }
+             -webkit-box-align: center; -webkit-align-items: center; align-items: center; -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center; z-index: 6; }
   #confirm .cbtns button { display: block; width: 100%; padding: 18px; margin-top: 14px; text-align: left; }
   #cAll { background: #8e2a22; }
 
-  #list {$1-webkit-flex: 1; flex: 1; overflow: hidden;$1display: -webkit-flex; display: flex;$1-webkit-flex-direction: column; flex-direction: column; }
-  .item {$1display: -webkit-flex; display: flex;$1-webkit-align-items: center; align-items: center; padding: 16px 22px; border-radius: 14px;
-    background: #1d2238; border: 3px solid transparent;$1-webkit-flex-shrink: 0; flex-shrink: 0; cursor: pointer; }
+  #list { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; overflow: hidden; display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-orient: vertical; -webkit-flex-direction: column; flex-direction: column; }
+  .item { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center; padding: 16px 22px; border-radius: 14px;
+    background: #1d2238; border: 3px solid transparent; -webkit-flex-shrink: 0; flex-shrink: 0; cursor: pointer; }
   .badge { font-size: 20px; font-weight: bold; padding: 6px 12px; border-radius: 8px; min-width: 116px; text-align: center; }
   .b-video { background: #ff5a78; } .b-hls { background: #ff9f43; } .b-youtube { background: #e62117; }
   .b-web { background: #3d7bff; } .b-audio { background: #2ecc71; }
-  .name { font-size: 30px;$1-webkit-flex: 1; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .name { font-size: 30px; -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cat { font-size: 20px; color: #50c8ff; border: 2px solid #2f4a66; padding: 4px 12px; border-radius: 20px; white-space: nowrap; }
   .url { font-size: 20px; color: #8b93ab; max-width: 380px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .acts {$1display: -webkit-flex; display: flex; }
+  .acts { display: -webkit-box; display: -webkit-flex; display: flex; }
   .acts span { font-size: 22px; padding: 6px 12px; border-radius: 8px; background: #262c47; }
   .acts span:hover { background: #3a4268; }
   .empty { color: #8b93ab; font-size: 28px; padding: 30px 0; }
@@ -59,33 +59,33 @@
   #side hr { border: 0; border-top: 2px solid #2c3352; margin: 18px 0; }
   #ioBox { display: none; }
   #qr { background: #fff; border-radius: 14px; padding: 14px; width: 290px; height: 290px; margin: 0 auto;
-   $1display: -webkit-flex; display: flex;$1-webkit-align-items: center; align-items: center;$1-webkit-justify-content: center; justify-content: center; color: #555; font-size: 20px; text-align: center; }
+    display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center; -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center; color: #555; font-size: 20px; text-align: center; }
   #qr img { width: 262px; height: 262px; image-rendering: pixelated; }
   #qrUrl { margin-top: 14px; font-size: 22px; color: #50c8ff; word-break: break-all; text-align: center; }
   #qrStatus { margin-top: 6px; font-size: 19px; color: #8b93ab; text-align: center; }
-  #side .row2 {$1display: -webkit-flex; display: flex; } #side .row2 button { font-size: 21px; padding: 14px 8px; }
+  #side .row2 { display: -webkit-box; display: -webkit-flex; display: flex; } #side .row2 button { font-size: 21px; padding: 14px 8px; }
   #ioBox textarea { width: 100%; height: 220px; font-size: 16px; background: #141828; color: #e8ecf5; border: 2px solid #2c3352; border-radius: 10px; padding: 10px; font-family: monospace; }
 
-  #picker { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(8,10,20,.82); display: none;$1-webkit-align-items: center; align-items: center;$1-webkit-justify-content: center; justify-content: center; z-index: 5; }
+  #picker { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(8,10,20,.82); display: none; -webkit-box-align: center; -webkit-align-items: center; align-items: center; -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center; z-index: 5; }
   .pbox { width: 860px; background: #1d2238; border-radius: 22px; padding: 44px 50px; }
   .pbox h2 { margin: 0 0 8px; font-size: 40px; }
   #pSub { color: #8b93ab; font-size: 24px; margin-bottom: 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #pList { max-height: 620px; overflow: hidden;$1display: -webkit-flex; display: flex;$1-webkit-flex-direction: column; flex-direction: column; }
-  .popt { font-size: 32px; padding: 18px 26px; border-radius: 14px; background: #262c47; border: 3px solid transparent;$1-webkit-flex-shrink: 0; flex-shrink: 0; cursor: pointer; }
+  #pList { max-height: 620px; overflow: hidden; display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-orient: vertical; -webkit-flex-direction: column; flex-direction: column; }
+  .popt { font-size: 32px; padding: 18px 26px; border-radius: 14px; background: #262c47; border: 3px solid transparent; -webkit-flex-shrink: 0; flex-shrink: 0; cursor: pointer; }
   .popt .cnt { color: #8b93ab; font-size: 24px; margin-left: 10px; }
-  #pNew { width: 100%;$1-webkit-flex-shrink: 0; flex-shrink: 0; }
+  #pNew { width: 100%; -webkit-flex-shrink: 0; flex-shrink: 0; }
   .pHint { color: #6b7391; font-size: 22px; margin-top: 22px; }
-  #editor { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(8,10,20,.82); display: none;$1-webkit-align-items: center; align-items: center;$1-webkit-justify-content: center; justify-content: center; z-index: 6; }
+  #editor { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(8,10,20,.82); display: none; -webkit-box-align: center; -webkit-align-items: center; align-items: center; -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center; z-index: 6; }
   #editor label { display: block; color: #8b93ab; font-size: 24px; margin: 18px 0 8px; }
   #editor input { width: 100%; }
-  #editor .ebtns {$1display: -webkit-flex; display: flex; margin-top: 30px; }
-  #editor .ebtns button {$1-webkit-flex: 1; flex: 1; padding: 18px; }
+  #editor .ebtns { display: -webkit-box; display: -webkit-flex; display: flex; margin-top: 30px; }
+  #editor .ebtns button { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; padding: 18px; }
   #eSave { background: #3d7bff; }
 
   #player { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: #000; display: none; z-index: 8; }
   #player video, #player iframe { width: 100%; height: 100%; border: 0; background: #000; }
   #ytBox { width: 100%; height: 100%; display: none; }
-  #ytErr { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: none;$1-webkit-flex-direction: column; flex-direction: column;$1-webkit-align-items: center; align-items: center;$1-webkit-justify-content: center; justify-content: center;
+  #ytErr { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: none; -webkit-box-orient: vertical; -webkit-flex-direction: column; flex-direction: column; -webkit-box-align: center; -webkit-align-items: center; align-items: center; -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center;
            background: rgba(10,12,22,.94); color: #e8ecf5; font-size: 30px; text-align: center; z-index: 10; }
   #ytErr a { margin: 30px 0 18px; font-size: 32px; padding: 18px 40px; border-radius: 16px; background: #e62117; color: #fff;
              text-decoration: none; font-weight: 700; outline: 4px solid #50c8ff; }
@@ -98,7 +98,9 @@
   #closeBtn { position: absolute; top: 30px; right: 40px; font-size: 26px; padding: 12px 24px; background: rgba(0,0,0,.6); z-index: 9; transition: opacity .4s; }
   #ytOut { position: absolute; top: 30px; right: 220px; font-size: 26px; padding: 12px 24px; border-radius: 14px;
     background: #e62117; color: #fff; text-decoration: none; z-index: 9; display: none; transition: opacity .4s; }
-  #toast { position: absolute; top: 50px; left: 50%;$1-webkit-transform: translateX(-50%); transform: translateX(-50%); background: #2c3352;
+  #webOpen { position: absolute; top: 30px; left: 40px; font-size: 26px; padding: 12px 24px; border-radius: 14px;
+    background: #3d7bff; color: #fff; text-decoration: none; z-index: 9; display: none; }
+  #toast { position: absolute; top: 50px; left: 50%; -webkit-transform: translateX(-50%); transform: translateX(-50%); background: #2c3352;
     padding: 18px 36px; border-radius: 12px; font-size: 28px; display: none; z-index: 20; }
 
   /* flex "gap" köhnə TV brauzerlərində (Chrome < 84) yoxdur: əvəzinə qonşu elementlər arasında boşluq */
@@ -174,17 +176,19 @@
   </div>
 </div>
 
+</div>
+
 <div id="player">
   <video id="video" autoplay playsinline controls></video>
   <iframe id="frame" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
   <div id="ytBox"></div>
   <div id="ytErr"><div id="ytErrMsg"></div><a id="ytErrBtn" target="_blank" rel="noopener">▶ YouTube-da aç</a><small>Enter — YouTube-da aç · Esc — bağla</small></div>
   <a id="ytOut" target="_blank" rel="noopener">▶ YouTube-da aç</a>
+  <a id="webOpen" target="_blank" rel="noopener">🌐 Sayt görünmürsə — bas, yeni tabda açılsın</a>
   <button id="closeBtn">✕ Bağla</button>
   <div id="osd"><div id="osdCat"></div><div id="osdTitle"></div><div id="bar"><div></div></div></div>
 </div>
 <div id="toast"></div>
-</div>
 
 <script>!function e(t){var r,i;r=this,i=function(){"use strict";function r(e,t){(null==t||t>e.length)&&(t=e.length);for(var r=0,i=Array(t);r<t;r++)i[r]=e[r];return i}function i(e,t,r,i,n,a,s){try{var o=e[a](s),l=o.value}catch(e){return void r(e)}o.done?t(l):Promise.resolve(l).then(i,n)}function n(e,t){for(var r=0;r<t.length;r++){var i=t[r];i.enumerable=i.enumerable||!1,i.configurable=!0,"value"in i&&(i.writable=!0),Object.defineProperty(e,y(i.key),i)}}function a(e,t,r){return t&&n(e.prototype,t),r&&n(e,r),Object.defineProperty(e,"prototype",{writable:!1}),e}function s(e,t){var i="undefined"!=typeof Symbol&&e[Symbol.iterator]||e["@@iterator"];if(i)return(i=i.call(e)).next.bind(i);if(Array.isArray(e)||(i=function(e,t){if(e){if("string"==typeof e)return r(e,t);var i={}.toString.call(e).slice(8,-1);return"Object"===i&&e.constructor&&(i=e.constructor.name),"Map"===i||"Set"===i?Array.from(e):"Arguments"===i||/^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(i)?r(e,t):void 0}}(e))||t){i&&(e=i);var n=0;return function(){return n>=e.length?{done:!0}:{done:!1,value:e[n++]}}}throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.")}function o(e,t,r){return(t=y(t))in e?Object.defineProperty(e,t,{value:r,enumerable:!0,configurable:!0,writable:!0}):e[t]=r,e}function l(){return l=Object.assign?Object.assign.bind():function(e){for(var t=1;t<arguments.length;t++){var r=arguments[t];for(var i in r)({}).hasOwnProperty.call(r,i)&&(e[i]=r[i])}return e},l.apply(null,arguments)}function u(e){return u=Object.setPrototypeOf?Object.getPrototypeOf.bind():function(e){return e.__proto__||Object.getPrototypeOf(e)},u(e)}function d(e,t){e.prototype=Object.create(t.prototype),e.prototype.constructor=e,p(e,t)}function h(){try{var e=!Boolean.prototype.valueOf.call(Reflect.construct(Boolean,[],(function(){})))}catch(e){}return(h=function(){return!!e})()}function f(e,t){var r=Object.keys(e);if(Object.getOwnPropertySymbols){var i=Object.getOwnPropertySymbols(e);t&&(i=i.filter((function(t){return Object.getOwnPropertyDescriptor(e,t).enumerable}))),r.push.apply(r,i)}return r}function c(e){for(var t=1;t<arguments.length;t++){var r=null!=arguments[t]?arguments[t]:{};t%2?f(Object(r),!0).forEach((function(t){o(e,t,r[t])})):Object.getOwnPropertyDescriptors?Object.defineProperties(e,Object.getOwnPropertyDescriptors(r)):f(Object(r)).forEach((function(t){Object.defineProperty(e,t,Object.getOwnPropertyDescriptor(r,t))}))}return e}function g(e,t){if(null==e)return{};var r={};for(var i in e)if({}.hasOwnProperty.call(e,i)){if(-1!==t.indexOf(i))continue;r[i]=e[i]}return r}function v(){
 /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */
@@ -2503,6 +2507,7 @@ var qrcode = function() {
   function fit() {
     var w = window.innerWidth || document.documentElement.clientWidth, h = window.innerHeight || document.documentElement.clientHeight;
     var s = Math.min(w / 1920, h / 1080), st = $('stage');
+    st.style.webkitTransformOrigin = st.style.transformOrigin = '0 0'; // köhnə WebKit: origin olmasa səhnə küncə sürüşür
     st.style.webkitTransform = st.style.transform = 'scale(' + s + ')'; // Chrome < 36: yalnız webkitTransform
     st.style.left = Math.max(0, (w - 1920 * s) / 2) + 'px';
     st.style.top = Math.max(0, (h - 1080 * s) / 2) + 'px';
@@ -2511,13 +2516,78 @@ var qrcode = function() {
 
   // ---------- data ----------
   var store = [], cats = [], lastCat = DEF;
-  function lsGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
-  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  // Yaddaş: localStorage + cookie ehtiyatı. Köhnə LG/Samsung TV brauzerlərində localStorage
+  // ya yoxdur, ya da brauzer bağlananda silinir; cookie isə qalır. Hər ikisinə yazılır.
+  // Cookie hər sorğu ilə serverə gedir: çox böyük olsa GitHub Pages səhifəni açmaz,
+  // ona görə ümumi həcm ~6 KB ilə məhduddur (sığmırsa, ən yeni linklər saxlanılır).
+  var CK_PART = 1800, CK_MAX = { linktv_web: 3 }, CK_PATH = location.pathname.replace(/[^\/]*$/, '') || '/';
+  function ckName(k, i) { return 'ltv_' + k.replace(/[^a-z0-9_]/gi, '') + '_' + i; }
+  function ckRead(name) {
+    var m = document.cookie.match(new RegExp('(?:^|; *)' + name + '=([^;]*)'));
+    return m ? m[1] : null;
+  }
+  function ckWrite(name, v) {
+    var exp = v === null ? 'Thu, 01 Jan 1970 00:00:00 GMT' : new Date(Date.now() + 3650 * 864e5).toUTCString();
+    document.cookie = name + '=' + (v || '') + '; expires=' + exp + '; path=' + CK_PATH;
+  }
+  // yalnız cookie-də icazəsiz simvolları kodla (encodeURIComponent hər şeyi 3 dəfə böyüdür)
+  function ckEnc(s) {
+    var o = '', i, n, c, bad = '";,%' + String.fromCharCode(92);
+    for (i = 0; i < s.length; i++) {
+      n = s.charCodeAt(i); c = s.charAt(i);
+      if (n > 32 && n < 127 && bad.indexOf(c) < 0) o += c;
+      else if (n >= 0xD800 && n < 0xDC00 && i + 1 < s.length) { o += encodeURIComponent(c + s.charAt(i + 1)); i++; }
+      else { try { o += encodeURIComponent(c); } catch (e) {} }
+    }
+    return o;
+  }
+  function ckGet(k) {
+    try {
+      var n = ckRead(ckName(k, 'n')); if (n == null) return null;
+      var s = '', i, p; n = +n;
+      for (i = 0; i < n; i++) { p = ckRead(ckName(k, i)); if (p == null) return null; s += p; }
+      return decodeURIComponent(s);
+    } catch (e) { return null; }
+  }
+  function ckSet(k, v) {
+    try {
+      var enc = ckEnc(v), parts = [], i = 0, cut, old = +(ckRead(ckName(k, 'n')) || 0);
+      while (i < enc.length) {
+        cut = Math.min(enc.length, i + CK_PART);
+        var pc = enc.lastIndexOf('%', cut - 1); if (pc > cut - 3 && cut < enc.length) cut = pc; // %XX-i bölmə
+        parts.push(enc.slice(i, cut)); i = cut;
+      }
+      if (parts.length > (CK_MAX[k] || 1)) return false;
+      for (i = 0; i < parts.length; i++) ckWrite(ckName(k, i), parts[i]);
+      for (i = parts.length; i < old; i++) ckWrite(ckName(k, i), null);
+      ckWrite(ckName(k, 'n'), String(parts.length));
+      return true;
+    } catch (e) { return false; }
+  }
+  function lsGet(k, d) {
+    var v = null;
+    try { v = localStorage.getItem(k); } catch (e) {}
+    if (v == null) v = ckGet(k);
+    return v == null ? d : v;
+  }
+  function lsSet(k, v) {
+    try { localStorage.setItem(k, v); } catch (e) {}
+    return ckSet(k, v);
+  }
+  // linklər: cookie-yə sığmırsa, sığan qədər ən yeni linki yaz (localStorage-da hamısı qalır)
+  function saveList(k, arr) {
+    var s = JSON.stringify(arr);
+    try { localStorage.setItem(k, s); } catch (e) {}
+    if (ckSet(k, s)) return;
+    var lo = 0, hi = arr.length - 1, mid;
+    while (lo < hi) { mid = Math.ceil((lo + hi) / 2); if (ckEnc(JSON.stringify(arr.slice(0, mid))).length <= CK_PART * CK_MAX[k] - 60) lo = mid; else hi = mid - 1; }
+    ckSet(k, JSON.stringify(arr.slice(0, lo)));
+  }
   try { store = JSON.parse(lsGet('linktv_web', '[]')) || []; } catch (e) { store = []; }
   try { cats = JSON.parse(lsGet('linktv_web_cats', '[]')) || []; } catch (e) { cats = []; }
   lastCat = lsGet('linktv_web_last', DEF);
 
-  function save() { lsSet('linktv_web', JSON.stringify(store)); }
+  function save() { saveList('linktv_web', store); }
   function saveCats() { lsSet('linktv_web_cats', JSON.stringify(cats)); pushCats(); }
   function ensureCat(c) {
     c = trim(c).slice(0, 40); if (!c) c = DEF;
@@ -2556,7 +2626,11 @@ var qrcode = function() {
     return m[1] + m[2].replace(/[^\/]*$/, '') + rel;
   }
   // display:flex Chrome 29+-dadır; köhnə TV-də style.display='flex' rədd olunur və element açılmır
-  function showFlex(el) { el.style.display = 'flex'; if (el.style.display !== 'flex') el.style.display = '-webkit-flex'; }
+  function showFlex(el) {
+    el.style.display = 'flex';
+    if (el.style.display !== 'flex') el.style.display = '-webkit-flex';
+    if (el.style.display !== '-webkit-flex' && el.style.display !== 'flex') el.style.display = '-webkit-box'; // Safari 5 / LG NetCast
+  }
   function isShown(el) { return !!el.style.display && el.style.display !== 'none'; }
   // yalnız bu protokollar: javascript:, data: və s. linklər səhifədə kod işlədə bilər
   function safeUrl(url) { return /^(https?|rtmp|rtsp):\/\/[^\s"'<>]+$/i.test(String(url)); }
@@ -2874,11 +2948,15 @@ var qrcode = function() {
   $('url').onfocus = function () { if (zone !== 'picker') { zone = 'top'; topIdx = 0; applyFocus(true); } };
 
   // ---------- player ----------
-  var hls = null, queue = [], qpos = -1, osdTimer;
+  var hls = null, queue = [], qpos = -1, osdTimer, mediaWatch = 0;
   var video = $('video'), frame = $('frame');
   function showOsd() {
     $('osd').style.opacity = 1; $('closeBtn').style.opacity = 1; $('ytOut').style.opacity = 1; clearTimeout(osdTimer);
-    osdTimer = setTimeout(function () { $('osd').style.opacity = 0; $('closeBtn').style.opacity = 0; $('ytOut').style.opacity = 0; }, 4000);
+    osdTimer = setTimeout(function () {
+      $('osd').style.opacity = 0; $('ytOut').style.opacity = 0;
+      // saytda siçan hərəkəti iframe-ə gedir və OSD bir daha görünmür: Bağla düyməsi görünən qalsın
+      if (frame.style.display !== 'block') $('closeBtn').style.opacity = 0;
+    }, 4000);
   }
   $('player').onmousemove = showOsd;
   $('closeBtn').onclick = function () { closePlayer(); };
@@ -2978,7 +3056,9 @@ var qrcode = function() {
   function showFrame(it, src) {
     stop(); $('player').style.display = 'block'; video.style.display = 'none';
     frame.style.display = 'block'; frame.src = src; setOsd(it); showOsd();
-    setTimeout(function () { try { frame.focus(); } catch (e) {} }, 300);
+    // çox sayt iframe-də açılmağa icazə vermir (qara ekran): kliklə yeni tabda açmaq düyməsi
+    $('webOpen').href = it.url; $('webOpen').style.display = 'block';
+    toast('Sayt görünmürsə: OK / Enter — yeni tabda aç');
   }
   function playMedia(it) {
     stop(); $('player').style.display = 'block'; frame.style.display = 'none'; video.style.display = 'block';
@@ -2992,13 +3072,18 @@ var qrcode = function() {
       hls.on(Hls.Events.ERROR, function (e, d) { if (d.fatal) toast('Yayım açılmadı'); });
     } else { video.src = it.url; }
     var p = video.play(); if (p && p['catch']) p['catch'](function () {});
+    // köhnə TV bəzən nə xəta verir, nə oynadır: 20 san sonra xəbər ver
+    mediaWatch = setTimeout(function () {
+      if (isPlaying() && video.readyState < 2 && !video.error) toast('Video başlamır: TV bu formatı və ya linki dəstəkləmir (✕ Bağla)');
+    }, 20000);
   }
   function stop() {
     if (hls) { hls.destroy(); hls = null; }
     video.pause(); video.removeAttribute('src'); try { video.load(); } catch (e) {} frame.src = 'about:blank';
     ytTok++; if (yt) { try { yt.destroy(); } catch (e) {} yt = null; }
     $('ytBox').innerHTML = ''; $('ytBox').style.display = 'none'; $('ytErr').style.display = 'none';
-    $('ytOut').style.display = 'none';
+    $('ytOut').style.display = 'none'; $('webOpen').style.display = 'none';
+    clearTimeout(mediaWatch);
   }
   function closePlayer() { stop(); $('player').style.display = 'none'; applyFocus(); }
   function zap(dir) {
@@ -3029,7 +3114,11 @@ var qrcode = function() {
       else if (k === KEY.LEFT || k === KEY.RW) ytCmd('back');
       else return false;
     }
-    else if (frame.style.display === 'block') return false;
+    else if (frame.style.display === 'block') {
+      if (k !== KEY.OK) return false;
+      var w = null; try { w = window.open($('webOpen').href, '_blank'); } catch (x) {}
+      if (!w) location.href = $('webOpen').href; // yeni tab açılmırsa, bu tabda aç (Geri düyməsi ilə qayıdılır)
+    }
     else if (k === KEY.OK || k === KEY.SPACE || k === KEY.PLAYPAUSE || k === KEY.PLAY || k === KEY.PAUSE) { if (video.paused) video.play(); else video.pause(); }
     else if (k === KEY.RIGHT || k === KEY.FF) video.currentTime += 10;
     else if (k === KEY.LEFT || k === KEY.RW) video.currentTime -= 10;
@@ -3288,13 +3377,11 @@ var qrcode = function() {
   var file = location.pathname.split('/').pop() || location.pathname;
   $('sampleUrl').textContent = file + '?url=https://...&cat=Filmlər';
 
-  if (!store.length && lsGet('linktv_web_init', '') !== '1') {
-    store = [
-      { url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8', name: 'Test canlı yayım (HLS)', type: 'hls', cat: DEF },
-      { url: 'https://archive.org/download/BigBuckBunny_124/Content/big_buck_bunny_720p_surround.mp4', name: 'Big Buck Bunny (MP4)', type: 'video', cat: DEF },
-      { url: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ', name: 'Big Buck Bunny (YouTube)', type: 'youtube', cat: DEF }
-    ];
-    lsSet('linktv_web_init', '1');
+  // köhnə versiyaların əlavə etdiyi nümunə linkləri bir dəfə sil (TV-də işləmirdi)
+  if (lsGet('linktv_nodemo', '') !== '1') {
+    var demo = /x36xhzz\.m3u8|BigBuckBunny_124|watch\?v=aqz-KE-bpKQ/, kept = [];
+    for (var di = 0; di < store.length; di++) if (!demo.test(store[di].url)) kept.push(store[di]);
+    store = kept; lsSet('linktv_nodemo', '1');
   }
   normalize(); render(); startServerLink();
 
