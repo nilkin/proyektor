@@ -28,6 +28,12 @@
   .tab { font-size: 26px; padding: 12px 26px; border-radius: 40px; background: #1d2238; border: 3px solid transparent; color: #b9c0d6; cursor: pointer; }
   .tab.active { background: #50c8ff; color: #0d1222; font-weight: bold; }
   .tab .cnt { opacity: .65; margin-left: 8px; font-size: 22px; }
+  .tab .tdel { margin-left: 12px; font-size: 22px; padding: 0 8px; border-radius: 20px; opacity: .6; }
+  .tab .tdel:hover { opacity: 1; background: rgba(0,0,0,.18); }
+  #confirm { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(8,10,20,.82); display: none;
+             -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; z-index: 6; }
+  #confirm .cbtns button { display: block; width: 100%; padding: 18px; margin-top: 14px; text-align: left; }
+  #cAll { background: #8e2a22; }
 
   #list {$1-webkit-flex: 1; flex: 1; overflow: hidden;$1display: -webkit-flex; display: flex;$1-webkit-flex-direction: column; flex-direction: column; }
   .item {$1display: -webkit-flex; display: flex;$1-webkit-align-items: center; align-items: center; padding: 16px 22px; border-radius: 14px;
@@ -142,6 +148,19 @@
     <div id="pSub"></div>
     <div id="pList"></div>
     <div class="pHint">↑↓ seç · Enter təsdiq · Esc ləğv · və ya siçanla seç</div>
+  </div>
+</div>
+
+<div id="confirm">
+  <div class="pbox">
+    <h2 id="cTitle"></h2>
+    <div id="cSub" class="pHint" style="margin-top:6px"></div>
+    <div class="cbtns">
+      <button id="cMove"></button>
+      <button id="cAll">🗑 Linklərlə birlikdə sil</button>
+      <button id="cCancel">Ləğv et</button>
+    </div>
+    <div class="pHint">↑↓ seç · Enter təsdiq · Esc ləğv</div>
   </div>
 </div>
 
@@ -2568,7 +2587,9 @@ var qrcode = function() {
     tabIdx = tl.indexOf(activeCat);
     for (i = 0; i < tl.length; i++) {
       html += '<span class="tab' + (tl[i] === activeCat ? ' active' : '') + '" data-t="' + i + '">' +
-        esc(tl[i] === ALL ? 'Hamısı' : tl[i]) + '<span class="cnt">' + countIn(tl[i]) + '</span></span>';
+        esc(tl[i] === ALL ? 'Hamısı' : tl[i]) + '<span class="cnt">' + countIn(tl[i]) + '</span>' +
+        (tl[i] === activeCat && tl[i] !== ALL && tl[i] !== DEF ? '<span class="tdel" data-del="1" title="Kateqoriyanı sil">✕</span>' : '') +
+        '</span>';
     }
     $('tabs').innerHTML = html;
     html = '';
@@ -2775,18 +2796,68 @@ var qrcode = function() {
 
   function delItem(si) { store.splice(si, 1); save(); render(); toast('Silindi'); }
   function topItem(si) { var t = store.splice(si, 1)[0]; store.unshift(t); save(); listIdx = 0; render(); }
-  function deleteCat(c) {
+  // withLinks: linkləri də sil; yoxsa "Ümumi"-yə köçür
+  function deleteCat(c, withLinks) {
     if (c === ALL || c === DEF) { toast('"' + (c === ALL ? 'Hamısı' : DEF) + '" silinmir'); return; }
-    for (var i = 0; i < store.length; i++) { if (store[i].cat === c) store[i].cat = DEF; }
-    cats.splice(cats.indexOf(c), 1); saveCats(); save();
-    activeCat = ALL; render(); toast('"' + c + '" silindi, linkləri "' + DEF + '" kateqoriyasına keçdi');
+    var i, n = 0;
+    for (i = store.length - 1; i >= 0; i--) {
+      if (store[i].cat !== c) continue;
+      n++; if (withLinks) store.splice(i, 1); else store[i].cat = DEF;
+    }
+    var ci = cats.indexOf(c); if (ci >= 0) cats.splice(ci, 1);
+    if (lastCat === c) { lastCat = DEF; lsSet('linktv_web_last', DEF); }
+    saveCats(); save();
+    activeCat = ALL; listIdx = 0; render();
+    toast('"' + c + '" silindi' + (!n ? '' : withLinks ? ', ' + n + ' link də silindi' : ', ' + n + ' link "' + DEF + '" kateqoriyasına keçdi'));
   }
+
+  // ---------- kateqoriya silmə təsdiqi ----------
+  var conf = { c: '', idx: 0, back: 'tabs' };
+  function confEls() {
+    var a = [$('cMove')]; if ($('cAll').style.display !== 'none') a.push($('cAll'));
+    a.push($('cCancel')); return a;
+  }
+  function askDeleteCat(c) {
+    if (c === ALL || c === DEF) { toast('"' + (c === ALL ? 'Hamısı' : DEF) + '" silinmir'); return; }
+    var n = countIn(c);
+    conf.c = c; conf.back = zone; conf.idx = 0; zone = 'confirm';
+    $('cTitle').textContent = '"' + c + '" kateqoriyası silinsin?';
+    $('cSub').textContent = n ? 'Bu kateqoriyada ' + n + ' link var.' : 'Bu kateqoriyada link yoxdur.';
+    $('cMove').textContent = n ? '📁 Sil, linklər "' + DEF + '" kateqoriyasına keçsin' : '🗑 Sil';
+    $('cAll').style.display = n ? 'block' : 'none';
+    showFlex($('confirm')); confFocus();
+  }
+  function confFocus() {
+    var els = confEls(), i;
+    for (i = 0; i < els.length; i++) els[i].className = els[i].className.replace(/\s*focus/g, '');
+    els[conf.idx].className += ' focus';
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  }
+  function confClose() { $('confirm').style.display = 'none'; zone = conf.back; applyFocus(); }
+  function confDo(withLinks) { $('confirm').style.display = 'none'; zone = 'tabs'; deleteCat(conf.c, withLinks); }
+  function confKey(k) {
+    var els = confEls();
+    if (k === KEY.UP) { if (conf.idx > 0) conf.idx--; confFocus(); }
+    else if (k === KEY.DOWN) { if (conf.idx < els.length - 1) conf.idx++; confFocus(); }
+    else if (k === KEY.OK) els[conf.idx].click();
+    else if (k === KEY.BACK || k === KEY.ESC || k === KEY.BKSP) confClose();
+    else return false;
+    return true;
+  }
+  $('cMove').onclick = function () { confDo(false); };
+  $('cAll').onclick = function () { confDo(true); };
+  $('cCancel').onclick = confClose;
+  $('confirm').onclick = function (e) { if (e.target === this) confClose(); };
 
   // ---------- mouse ----------
   $('tabs').onclick = function (e) {
-    var t = e.target; while (t && t !== this && t.getAttribute('data-t') == null) t = t.parentNode;
+    var t = e.target, del = false;
+    while (t && t !== this && t.getAttribute('data-t') == null) { if (t.getAttribute('data-del')) del = true; t = t.parentNode; }
     if (!t || t === this) return;
-    activeCat = tabList()[+t.getAttribute('data-t')]; listIdx = 0; zone = 'tabs'; render();
+    var c = tabList()[+t.getAttribute('data-t')];
+    zone = 'tabs';
+    if (del) { askDeleteCat(c); return; }
+    activeCat = c; listIdx = 0; render();
   };
   $('list').onclick = function (e) {
     var t = e.target, act = null;
@@ -2973,6 +3044,7 @@ var qrcode = function() {
     var k = e.keyCode || e.which;
     if (k === 10009) k = KEY.BACK;  // Samsung Tizen pultunun "Geri" düyməsi (LG webOS: 461)
     if (isPlaying()) { if (playerKey(k, e)) e.preventDefault(); return; }
+    if (zone === 'confirm') { if (confKey(k)) e.preventDefault(); return; }
     if (zone === 'editor') { if (editorKey(k)) e.preventDefault(); return; }
     if (zone === 'picker') {
       if (k === KEY.UP || k === KEY.DOWN || k === KEY.OK || k === KEY.BACK || k === KEY.ESC) { e.preventDefault(); pickerKey(k); }
@@ -2995,7 +3067,7 @@ var qrcode = function() {
       else if (k === KEY.RIGHT && tabIdx < tl.length - 1) { activeCat = tl[tabIdx + 1]; listIdx = 0; render(); }
       else if (k === KEY.UP) { zone = 'top'; applyFocus(); }
       else if ((k === KEY.DOWN || k === KEY.OK) && view.length) { zone = 'list'; listIdx = 0; applyFocus(); }
-      else if (k === KEY.RED || k === KEY.DEL) deleteCat(activeCat);
+      else if (k === KEY.RED || k === KEY.DEL) askDeleteCat(activeCat);
       else return;
       e.preventDefault(); return;
     }
