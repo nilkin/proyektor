@@ -39,6 +39,8 @@ Docker obrazında yt-dlp var; `node server.js` ilə işlədəndə onu ayrıca qu
 
 Səhifəni telefonda aç, videonu başlat və **🥽 VR** düyməsinə bas (klaviaturada **V**): ekran hər göz üçün ikiyə bölünür.
 Bir də basanda yan-yana (SBS) 3D film rejimi açılır, üçüncü dəfə VR bağlanır. Ekrana toxunmaq videonu dayandırır/davam etdirir.
+Aşağıdakı **Ölçü** və **Məsafə** düymələri şəkli gözə uyğunlaşdırır (yadda qalır, **↺** sıfırlayır).
+iPhone-da səhifə tam ekran olmur: Safari → Paylaş → **Ana ekrana əlavə et** ilə aç.
 Yalnız birbaşa video linklərində (mp4, m3u8) işləyir; YouTube və saytlarda düymə görünmür.
 Bəzi iPhone-larda m3u8 yayımı VR-da qara görünə bilər (Safari xətası): mp4 ilə yoxla.
 

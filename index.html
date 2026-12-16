@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- iPhone: "Ana ekrana əlavə et" ilə açılanda Safari zolaqları olmur (VR tam ekran) -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Link TV (Web)</title>
 <style>
@@ -10,6 +13,8 @@
   html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #141828;
     color: #e8ecf5; font-family: "LG Smart UI", "Segoe UI", Roboto, Arial, sans-serif; }
   /* 1920x1080 səhnə, istənilən ekrana uyğun miqyaslanır */
+  /* telefonda 1920px-lik səhnə səhifəni genişləndirməsin (pleyer ekranı tam tutmurdu) */
+  #wrap { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; }
   #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; -webkit-transform-origin: 0 0; transform-origin: 0 0; overflow: hidden; }
   #home { padding: 60px 620px 50px 110px; height: 100%; display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-orient: vertical; -webkit-flex-direction: column; flex-direction: column; }
   h1 { margin: 0 0 6px; font-size: 60px; letter-spacing: 1px; }
@@ -94,12 +99,20 @@
   #osd { position: absolute; left: 0; right: 0; bottom: 90px; padding: 40px 80px 26px; pointer-events: none;
     background: linear-gradient(transparent, rgba(0,0,0,.75) 50%, transparent); font-size: 30px; transition: opacity .4s; }
   #osdCat { color: #50c8ff; font-size: 22px; margin-bottom: 6px; }
+  #osd.vr { background: none; }
   #osdTime { font-size: 24px; color: #b9c0d6; margin-top: 8px; }
   /* zolaq 8px görünür, klik sahəsi isə 40px-dir (TV pultunun göstəricisi ilə tutmaq asan olsun) */
   #bar { height: 40px; padding: 16px 0; background: #555; background-clip: content-box; cursor: pointer; pointer-events: auto; }
   #bar div { height: 100%; width: 0; background: #50c8ff; border-radius: 4px; }
   #closeBtn { position: absolute; top: 30px; right: 40px; font-size: 26px; padding: 12px 24px; background: rgba(0,0,0,.6); z-index: 9; transition: opacity .4s; }
-  #ytOut { position: absolute; top: 30px; right: 220px; font-size: 26px; padding: 12px 24px; border-radius: 14px;
+  #pFs { position: absolute; top: 30px; right: 210px; font-size: 26px; padding: 12px 22px; background: rgba(0,0,0,.6); z-index: 9; transition: opacity .4s; }
+  /* VR: şəklin ölçüsü və iki şəkil arasındakı məsafə */
+  #vrAdj { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font-size: 18px; z-index: 9; display: none; pointer-events: none; transition: opacity .4s; }
+  #vrAdj span { display: inline-block; margin: 4px 10px; white-space: nowrap; }
+  #vrAdj b { display: inline-block; min-width: 56px; }
+  #vrAdj button { font-size: 22px; min-width: 52px; padding: 9px 14px; background: rgba(44,51,82,.9); }
+  #vrAdj.on button { pointer-events: auto; }
+  #ytOut { position: absolute; top: 30px; right: 300px; font-size: 26px; padding: 12px 24px; border-radius: 14px;
     background: #e62117; color: #fff; text-decoration: none; z-index: 9; display: none; transition: opacity .4s; }
   #webOpen { position: absolute; top: 30px; left: 40px; font-size: 26px; padding: 12px 24px; border-radius: 14px;
     background: #3d7bff; color: #fff; text-decoration: none; z-index: 9; display: none; }
@@ -107,6 +120,17 @@
   #vrBtn { position: absolute; top: 30px; left: 20px; font-size: 26px; padding: 12px 24px; background: rgba(0,0,0,.6); z-index: 9; display: none; transition: opacity .4s; }
   #toast { position: absolute; top: 50px; left: 50%; -webkit-transform: translateX(-50%); transform: translateX(-50%); background: #2c3352;
     padding: 18px 36px; border-radius: 12px; font-size: 28px; display: none; z-index: 20; pointer-events: none; }
+
+  /* telefon ekranı: pleyerin düymələri və yazıları kiçilir */
+  @media (max-width: 1000px), (max-height: 500px) {
+    #closeBtn, #pFs, #vrBtn, #ytOut, #webOpen { top: 12px; font-size: 18px; padding: 10px 14px; }
+    #closeBtn { right: 12px; } #pFs { right: 124px; } #vrBtn { left: 12px; } #ytOut { right: 182px; }
+    #webOpen { top: 66px; left: 12px; }
+    #osd { padding: 24px 24px 10px; font-size: 20px; bottom: 76px; }
+    #osdCat, #osdTime { font-size: 15px; margin-top: 2px; margin-bottom: 2px; }
+    #toast { font-size: 18px; padding: 12px 20px; top: 64px; }
+  }
+  @media (max-width: 600px) { #osd.vr { bottom: 140px; } } /* portretdə VR düymələri iki sətir tutur */
 
   /* flex "gap" köhnə TV brauzerlərində (Chrome < 84) yoxdur: əvəzinə qonşu elementlər arasında boşluq */
   .row > * + * { margin-left: 20px; }
@@ -120,7 +144,7 @@
 </style>
 </head>
 <body>
-<div id="stage">
+<div id="wrap"><div id="stage">
 <div id="home">
   <h1>Link <span>TV</span><small>web versiya</small></h1>
   <div class="sub">İstənilən linki əlavə et — video, canlı yayım (m3u8), M3U playlist, YouTube və ya sayt</div>
@@ -181,7 +205,7 @@
   </div>
 </div>
 
-</div>
+</div></div>
 
 <div id="player">
   <video id="video" autoplay playsinline controls></video>
@@ -192,6 +216,12 @@
   <a id="ytOut" target="_blank" rel="noopener">▶ YouTube-da aç</a>
   <a id="webOpen" target="_blank" rel="noopener">🌐 Sayt görünmürsə — bas, yeni tabda açılsın</a>
   <button id="vrBtn">🥽 VR</button>
+  <button id="pFs">⛶</button>
+  <div id="vrAdj" class="on">
+    <span>Ölçü <button data-z="size" data-d="-1">−</button> <b id="vrSizeT"></b> <button data-z="size" data-d="1">+</button></span>
+    <span>Məsafə <button data-z="gap" data-d="-1">−</button> <b id="vrGapT"></b> <button data-z="gap" data-d="1">+</button></span>
+    <span><button data-z="reset">↺</button></span>
+  </div>
   <button id="closeBtn">✕ Bağla</button>
   <div id="osd"><div id="osdCat"></div><div id="osdTitle"></div><div id="osdTime"></div><div id="bar"><div></div></div></div>
 </div>
@@ -2512,7 +2542,8 @@ var qrcode = function() {
 
   // ---------- ekrana uyğun miqyas ----------
   function fit() {
-    var w = window.innerWidth || document.documentElement.clientWidth, h = window.innerHeight || document.documentElement.clientHeight;
+    // telefonda innerWidth səhifə böyüdüləndə/kiçildiləndə dəyişir: ekranın ölçüsü clientWidth-dir
+    var de = document.documentElement, w = de.clientWidth || window.innerWidth, h = de.clientHeight || window.innerHeight;
     var s = Math.min(w / 1920, h / 1080), st = $('stage');
     st.style.webkitTransformOrigin = st.style.transformOrigin = '0 0'; // köhnə WebKit: origin olmasa səhnə küncə sürüşür
     st.style.webkitTransform = st.style.transform = 'scale(' + s + ')'; // Chrome < 36: yalnız webkitTransform
@@ -2962,16 +2993,17 @@ var qrcode = function() {
   var osdHidden = false, hitTimer;
   function osdHits(on) {
     var v = on ? 'auto' : 'none';
-    $('bar').style.pointerEvents = $('vrBtn').style.pointerEvents = $('ytOut').style.pointerEvents = v;
+    $('bar').style.pointerEvents = $('vrBtn').style.pointerEvents = $('ytOut').style.pointerEvents = $('pFs').style.pointerEvents = v;
+    $('vrAdj').className = on ? 'on' : '';
     $('closeBtn').style.pointerEvents = on || frame.style.display === 'block' ? 'auto' : 'none';
   }
   function showOsd() {
     if (osdHidden) { osdHidden = false; clearTimeout(hitTimer); hitTimer = setTimeout(function () { osdHits(true); }, 300); }
-    $('osd').style.opacity = 1; $('closeBtn').style.opacity = 1; $('vrBtn').style.opacity = 1; $('ytOut').style.opacity = 1; clearTimeout(osdTimer);
+    $('osd').style.opacity = 1; $('closeBtn').style.opacity = 1; $('vrBtn').style.opacity = $('pFs').style.opacity = $('vrAdj').style.opacity = 1; $('ytOut').style.opacity = 1; clearTimeout(osdTimer);
     osdTimer = setTimeout(function () {
       if (dragging) { showOsd(); return; }
       osdHidden = true; clearTimeout(hitTimer); osdHits(false);
-      $('osd').style.opacity = 0; $('vrBtn').style.opacity = 0; $('ytOut').style.opacity = 0;
+      $('osd').style.opacity = 0; $('vrBtn').style.opacity = $('pFs').style.opacity = $('vrAdj').style.opacity = 0; $('ytOut').style.opacity = 0;
       // saytda siçan hərəkəti iframe-ə gedir və OSD bir daha görünmür: Bağla düyməsi görünən qalsın
       if (frame.style.display !== 'block') $('closeBtn').style.opacity = 0;
     }, 4000);
@@ -3043,14 +3075,34 @@ var qrcode = function() {
       var ar = sbs && vw / vh > 3 ? sw / vh : vw / vh;
       var half = w / 2, dw = half * 0.96, dh = dw / ar;
       if (dh > h * 0.96) { dh = h * 0.96; dw = dh * ar; }
-      for (var i = 0; i < 2; i++)
-        try { g.drawImage(video, sbs ? i * sw : 0, 0, sw, vh, half * i + (half - dw) / 2, (h - dh) / 2, dw, dh); } catch (e) {}
+      dw *= vrSize / 100; dh *= vrSize / 100;
+      for (var i = 0; i < 2; i++) {
+        // hər göz yalnız öz yarısında: böyüdülmüş şəkil o biri gözün sahəsinə keçməsin
+        g.save(); g.beginPath(); g.rect(half * i, 0, half, h); g.clip();
+        try { g.drawImage(video, sbs ? i * sw : 0, 0, sw, vh, half * i + (half - dw) / 2 + (i ? 1 : -1) * half * vrGap / 100, (h - dh) / 2, dw, dh); } catch (e) {}
+        g.restore();
+      }
     }
     raf(function () { vrDraw(tok); });
   }
+  // ölçü: %, məsafə: hər şəklin kənara sürüşməsi (göz sahəsinin %-i); telefonda yadda qalır
+  function vrNum(key, def, lo, hi) { var n = parseInt(lsGet(key, ''), 10); return isNaN(n) ? def : Math.max(lo, Math.min(hi, n)); }
+  var vrSize = vrNum('linktv_vr_size', 100, 50, 160), vrGap = vrNum('linktv_vr_gap', 0, -25, 25);
+  function vrAdjShow() { $('vrSizeT').textContent = vrSize + '%'; $('vrGapT').textContent = (vrGap > 0 ? '+' : '') + vrGap; }
+  $('vrAdj').onclick = function (e) {
+    var z = e.target.getAttribute('data-z'), d = +e.target.getAttribute('data-d');
+    if (!z) return;
+    if (z === 'size') vrSize = Math.max(50, Math.min(160, vrSize + d * 5));
+    else if (z === 'gap') vrGap = Math.max(-25, Math.min(25, vrGap + d));
+    else { vrSize = 100; vrGap = 0; }
+    lsSet('linktv_vr_size', String(vrSize)); lsSet('linktv_vr_gap', String(vrGap));
+    e.target.blur(); vrAdjShow(); showOsd();
+  };
+  vrAdjShow();
   function setVr(mode) {
     var was = vrMode; vrMode = mode; vrLoop++;
-    vrCv.style.display = mode ? 'block' : 'none';
+    vrCv.style.display = $('vrAdj').style.display = mode ? 'block' : 'none';
+    $('osd').className = mode ? 'vr' : ''; // tənzimləyəndə şəkil qaralmasın
     $('vrBtn').textContent = mode === 2 ? '🥽 3D' : mode ? '🥽 VR ✓' : '🥽 VR';
     if (mode) vrDraw(vrLoop);
     if (mode && !was) vrEnterFs();
@@ -3078,7 +3130,23 @@ var qrcode = function() {
     vrOwn = false; vrExiting = true;
     try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) { vrExiting = false; }
   }
+  // ---------- pleyerdə tam ekran düyməsi (telefon üçün) ----------
+  var pOwn = false; // tam ekranı bu düymə açıb: pleyer bağlananda çıx
+  function canFs() { var el = document.documentElement; return !!(el.requestFullscreen || el.webkitRequestFullscreen); }
+  function playerFs() {
+    if (canFs()) { pOwn = !rootFs(); toggleFs(); return; }
+    // iPhone: yalnız videonun özü tam ekran ola bilir (VR görünməz)
+    if (vrMode) { toast('iPhone: Paylaş → Ana ekrana əlavə et, oradan aç'); return; }
+    if (video.style.display !== 'none' && video.webkitEnterFullscreen && !ytActive()) {
+      try { video.webkitEnterFullscreen(); } catch (e) { toast('Video hələ yüklənir...'); }
+    } else toast('Tam ekran dəstəklənmir');
+  }
+  $('pFs').onclick = function () { this.blur(); playerFs(); showOsd(); };
   function vrFsChange() {
+    if (!rootFs()) pOwn = false;
+    else if (pOwn && !vrMode && !(video.videoHeight > video.videoWidth)) { // şaquli video yan çevrilməsin
+      try { var p = screen.orientation.lock('landscape'); if (p && p['catch']) p['catch'](function () {}); } catch (e) {}
+    }
     if (rootFs()) {
       if (vrExiting) return;
       if (vrMode) vrLock(); else if (vrOwn) vrExitFs();
@@ -3219,7 +3287,7 @@ var qrcode = function() {
     clearTimeout(mediaWatch);
     dragging = false; $('bar').style.display = 'none'; $('osdTime').textContent = ''; // YouTube və saytda öz zolağı var
   }
-  function closePlayer() { stop(); setVr(0); $('player').style.display = 'none'; applyFocus(); }
+  function closePlayer() { stop(); setVr(0); if (pOwn && rootFs()) toggleFs(); $('player').style.display = 'none'; applyFocus(); }
   function zap(dir) {
     if (qpos < 0 || !queue.length) return;
     for (var n = 1; n <= queue.length; n++) {
