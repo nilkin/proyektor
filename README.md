@@ -35,6 +35,13 @@ TV səhifə linkini də yadda saxlayır: stream linki köhnələndə (20 dəqiq�
 Docker obrazında yt-dlp var; `node server.js` ilə işlədəndə onu ayrıca qur. Saytlar dəyişəndə yt-dlp-ni yenilə:
 `docker compose build --no-cache && docker compose up -d`.
 
+## VR (telefon + Cardboard tipli eynək)
+
+Səhifəni telefonda aç, videonu başlat və **🥽 VR** düyməsinə bas (klaviaturada **V**): ekran hər göz üçün ikiyə bölünür.
+Bir də basanda yan-yana (SBS) 3D film rejimi açılır, üçüncü dəfə VR bağlanır. Ekrana toxunmaq videonu dayandırır/davam etdirir.
+Yalnız birbaşa video linklərində (mp4, m3u8) işləyir; YouTube və saytlarda düymə görünmür.
+Bəzi iPhone-larda m3u8 yayımı VR-da qara görünə bilər (Safari xətası): mp4 ilə yoxla.
+
 ## Köhnə TV brauzerləri (LG webOS, Samsung Tizen)
 
 TV səhifəsi (`index.html`) ES5 ilə yazılıb və köhnə brauzerlər (webOS 1–6, Chrome 26–79) üçün uyğunlaşdırılıb:

@@ -103,8 +103,10 @@
     background: #e62117; color: #fff; text-decoration: none; z-index: 9; display: none; transition: opacity .4s; }
   #webOpen { position: absolute; top: 30px; left: 40px; font-size: 26px; padding: 12px 24px; border-radius: 14px;
     background: #3d7bff; color: #fff; text-decoration: none; z-index: 9; display: none; }
+  #vr { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: none; background: #000; }
+  #vrBtn { position: absolute; top: 30px; left: 20px; font-size: 26px; padding: 12px 24px; background: rgba(0,0,0,.6); z-index: 9; display: none; transition: opacity .4s; }
   #toast { position: absolute; top: 50px; left: 50%; -webkit-transform: translateX(-50%); transform: translateX(-50%); background: #2c3352;
-    padding: 18px 36px; border-radius: 12px; font-size: 28px; display: none; z-index: 20; }
+    padding: 18px 36px; border-radius: 12px; font-size: 28px; display: none; z-index: 20; pointer-events: none; }
 
   /* flex "gap" köhnə TV brauzerlərində (Chrome < 84) yoxdur: əvəzinə qonşu elementlər arasında boşluq */
   .row > * + * { margin-left: 20px; }
@@ -130,7 +132,7 @@
   <div id="tabs"></div>
   <div id="list"></div>
   <div class="hint">Klaviatura: ↑↓←→ hərəkət · Enter aç · <b style="background:#c0392b">Delete</b> sil · <b style="background:#27ae60">T</b> yuxarı daşı · <b style="background:#c9a400">K</b> kateqoriyanı dəyiş · <b style="background:#2e6bd8">E</b> redaktə · Esc geri<br>
-    Kateqoriya sətrində <b style="background:#c0392b">Delete</b> kateqoriyanı silir · Pleyerdə: Space pauza, ←→ 10 san, ↑↓ kanal, F tam ekran · TV pultunun rəngli düymələri də işləyir</div>
+    Kateqoriya sətrində <b style="background:#c0392b">Delete</b> kateqoriyanı silir · Pleyerdə: Space pauza, ←→ 10 san, ↑↓ kanal, F tam ekran, V VR · TV pultunun rəngli düymələri də işləyir</div>
 </div>
 
 <div id="side">
@@ -183,11 +185,13 @@
 
 <div id="player">
   <video id="video" autoplay playsinline controls></video>
+  <canvas id="vr"></canvas>
   <iframe id="frame" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
   <div id="ytBox"></div>
   <div id="ytErr"><div id="ytErrMsg"></div><a id="ytErrBtn" target="_blank" rel="noopener">▶ YouTube-da aç</a><small>Enter — YouTube-da aç · Esc — bağla</small></div>
   <a id="ytOut" target="_blank" rel="noopener">▶ YouTube-da aç</a>
   <a id="webOpen" target="_blank" rel="noopener">🌐 Sayt görünmürsə — bas, yeni tabda açılsın</a>
+  <button id="vrBtn">🥽 VR</button>
   <button id="closeBtn">✕ Bağla</button>
   <div id="osd"><div id="osdCat"></div><div id="osdTitle"></div><div id="osdTime"></div><div id="bar"><div></div></div></div>
 </div>
@@ -2499,7 +2503,7 @@ var qrcode = function() {
 <script>
 (function () {
   var KEY = { LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40, OK: 13, BACK: 461, ESC: 27, BKSP: 8, DEL: 46, SPACE: 32,
-              RED: 403, GREEN: 404, YELLOW: 405, BLUE: 406, T: 84, K: 75, F: 70, E: 69,
+              RED: 403, GREEN: 404, YELLOW: 405, BLUE: 406, T: 84, K: 75, F: 70, E: 69, V: 86,
               PLAY: 415, PAUSE: 19, PLAYPAUSE: 10252, STOP: 413, FF: 417, RW: 412 };
   var ALL = '*', DEF = 'Ümumi';
   var $ = function (id) { return document.getElementById(id); };
@@ -2953,11 +2957,21 @@ var qrcode = function() {
   // ---------- player ----------
   var hls = null, queue = [], qpos = -1, osdTimer, mediaWatch = 0;
   var video = $('video'), frame = $('frame');
+  // Görünməz düymələr klik tutmasın. Yenidən görünəndə də dərhal yox, 300 ms sonra aktiv olur:
+  // telefonda toxunuş əvvəlcə OSD-ni göstərir, həmin toxunuşun kliki isə düyməyə düşməməlidir
+  var osdHidden = false, hitTimer;
+  function osdHits(on) {
+    var v = on ? 'auto' : 'none';
+    $('bar').style.pointerEvents = $('vrBtn').style.pointerEvents = $('ytOut').style.pointerEvents = v;
+    $('closeBtn').style.pointerEvents = on || frame.style.display === 'block' ? 'auto' : 'none';
+  }
   function showOsd() {
-    $('osd').style.opacity = 1; $('bar').style.pointerEvents = 'auto'; $('closeBtn').style.opacity = 1; $('ytOut').style.opacity = 1; clearTimeout(osdTimer);
+    if (osdHidden) { osdHidden = false; clearTimeout(hitTimer); hitTimer = setTimeout(function () { osdHits(true); }, 300); }
+    $('osd').style.opacity = 1; $('closeBtn').style.opacity = 1; $('vrBtn').style.opacity = 1; $('ytOut').style.opacity = 1; clearTimeout(osdTimer);
     osdTimer = setTimeout(function () {
       if (dragging) { showOsd(); return; }
-      $('osd').style.opacity = 0; $('bar').style.pointerEvents = 'none'; $('ytOut').style.opacity = 0;
+      osdHidden = true; clearTimeout(hitTimer); osdHits(false);
+      $('osd').style.opacity = 0; $('vrBtn').style.opacity = 0; $('ytOut').style.opacity = 0;
       // saytda siçan hərəkəti iframe-ə gedir və OSD bir daha görünmür: Bağla düyməsi görünən qalsın
       if (frame.style.display !== 'block') $('closeBtn').style.opacity = 0;
     }, 4000);
@@ -3012,6 +3026,77 @@ var qrcode = function() {
   video.addEventListener('durationchange', syncBar);
   video.addEventListener('error', function () { if (isPlaying() && video.getAttribute('src')) toast('Video açılmadı (format və ya link problemi)'); });
 
+  // ---------- VR (telefon + Cardboard tipli eynək): eyni kadr hər göz üçün ayrıca çəkilir ----------
+  // 0: bağlı, 1: adi video (hər gözə bütöv kadr), 2: yan-yana 3D video (sol yarı sol gözə, sağ yarı sağ gözə)
+  var vrMode = 0, vrLoop = 0, vrCv = $('vr');
+  var raf = window.requestAnimationFrame || window.webkitRequestAnimationFrame || function (f) { return setTimeout(f, 33); };
+  function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement; }
+  function vrDraw(tok) {
+    if (tok !== vrLoop || !vrMode) return;
+    var c = vrCv, g = c.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1);
+    var w = Math.round(c.clientWidth * dpr), h = Math.round(c.clientHeight * dpr), vw = video.videoWidth, vh = video.videoHeight;
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
+    if (vw && vh && video.readyState >= 2) {
+      var sbs = vrMode === 2, sw = sbs ? vw / 2 : vw;
+      // yan-yana 3D: adətən yarılar sıxılmış olur (kadr 16:9 qalır); çox enli kadrda (> 3:1) sıxılmayıb
+      var ar = sbs && vw / vh > 3 ? sw / vh : vw / vh;
+      var half = w / 2, dw = half * 0.96, dh = dw / ar;
+      if (dh > h * 0.96) { dh = h * 0.96; dw = dh * ar; }
+      for (var i = 0; i < 2; i++)
+        try { g.drawImage(video, sbs ? i * sw : 0, 0, sw, vh, half * i + (half - dw) / 2, (h - dh) / 2, dw, dh); } catch (e) {}
+    }
+    raf(function () { vrDraw(tok); });
+  }
+  function setVr(mode) {
+    var was = vrMode; vrMode = mode; vrLoop++;
+    vrCv.style.display = mode ? 'block' : 'none';
+    $('vrBtn').textContent = mode === 2 ? '🥽 3D' : mode ? '🥽 VR ✓' : '🥽 VR';
+    if (mode) vrDraw(vrLoop);
+    if (mode && !was) vrEnterFs();
+    else if (!mode && was && vrOwn && rootFs()) vrExitFs(); // hələ açılmayıbsa, vrFsChange bağlayacaq
+  }
+  // Tam ekran asinxron açılıb-bağlanır. vrOwn: onu VR açıb; vrSeen: VR zamanı açıq olub; vrExiting: bağlanması gözlənilir
+  var vrOwn = false, vrSeen = false, vrExiting = false;
+  // videonun öz tam ekranı sayılmır: orada VR kətanı görünmür
+  function rootFs() { return fsEl() === document.documentElement; }
+  function vrLock() {
+    vrSeen = true;
+    try { var p = screen.orientation.lock('landscape'); if (p && p['catch']) p['catch'](function () {}); } catch (e) {}
+  }
+  function vrEnterFs() {
+    vrSeen = false;
+    if (vrExiting) return; // bağlanıb qurtaranda vrFsChange yenidən açacaq
+    if (rootFs()) { vrLock(); return; }
+    var el = document.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen, p;
+    if (!rq) return; // iPhone-da səhifə tam ekran olmur: VR onsuz da işləyir
+    vrOwn = true;
+    try { p = rq.call(el); } catch (e) { vrOwn = false; }
+    if (p && p['catch']) p['catch'](function () { vrOwn = false; });
+  }
+  function vrExitFs() {
+    vrOwn = false; vrExiting = true;
+    try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) { vrExiting = false; }
+  }
+  function vrFsChange() {
+    if (rootFs()) {
+      if (vrExiting) return;
+      if (vrMode) vrLock(); else if (vrOwn) vrExitFs();
+    } else if (vrExiting) { vrExiting = false; if (vrMode) vrEnterFs(); }
+    else if (vrMode && vrSeen) { vrOwn = false; setVr(0); } // "Geri" ilə tam ekrandan çıxanda VR da bağlansın
+  }
+  document.addEventListener('fullscreenchange', vrFsChange);
+  document.addEventListener('webkitfullscreenchange', vrFsChange);
+  function vrNext() {
+    if ($('vrBtn').style.display !== 'block') return;
+    setVr((vrMode + 1) % 3);
+    toast(vrMode === 1 ? 'Telefonu eynəyə qoy. 3D film: bir də bas' :
+          vrMode === 2 ? 'Yan-yana (SBS) 3D film rejimi' : 'VR bağlandı');
+    showOsd();
+  }
+  $('vrBtn').onclick = function () { this.blur(); vrNext(); };
+  vrCv.onclick = function () { if (video.paused) video.play(); else video.pause(); showOsd(); };
+
   var refreshing = false;
   function open(it, q, pos, fresh) {
     // yt-dlp ilə tapılmış stream linkləri bir neçə saata köhnəlir: 20 dəqiqədən köhnədirsə, səhifədən yenidən tap
@@ -3057,7 +3142,7 @@ var qrcode = function() {
   }
   function ytWatchUrl(id) { return 'https://www.youtube.com/watch?v=' + id; }
   function playYt(it, id) {
-    stop(); $('player').style.display = 'block'; video.style.display = 'none'; frame.style.display = 'none';
+    stop(); setVr(0); $('player').style.display = 'block'; video.style.display = 'none'; frame.style.display = 'none';
     var box = $('ytBox'); box.style.display = 'block'; box.innerHTML = '<div id="yt"></div>';
     $('ytOut').href = $('ytErrBtn').href = ytWatchUrl(id); $('ytOut').style.display = 'block';
     setOsd(it); showOsd();
@@ -3101,7 +3186,7 @@ var qrcode = function() {
 
   function setOsd(it) { $('osdTitle').textContent = it.name; $('osdCat').textContent = '📁 ' + it.cat; }
   function showFrame(it, src) {
-    stop(); $('player').style.display = 'block'; video.style.display = 'none';
+    stop(); setVr(0); $('player').style.display = 'block'; video.style.display = 'none';
     frame.style.display = 'block'; frame.src = src; setOsd(it); showOsd();
     // çox sayt iframe-də açılmağa icazə vermir (qara ekran): kliklə yeni tabda açmaq düyməsi
     $('webOpen').href = it.url; $('webOpen').style.display = 'block';
@@ -3109,6 +3194,7 @@ var qrcode = function() {
   }
   function playMedia(it) {
     stop(); $('player').style.display = 'block'; frame.style.display = 'none'; video.style.display = 'block';
+    if (it.type === 'audio') setVr(0); else if (vrCv.getContext) $('vrBtn').style.display = 'block';
     setOsd(it); showOsd();
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     if (location.protocol === 'https:' && /^http:/i.test(it.url))
@@ -3129,11 +3215,11 @@ var qrcode = function() {
     video.pause(); video.removeAttribute('src'); try { video.load(); } catch (e) {} frame.src = 'about:blank';
     ytTok++; if (yt) { try { yt.destroy(); } catch (e) {} yt = null; }
     $('ytBox').innerHTML = ''; $('ytBox').style.display = 'none'; $('ytErr').style.display = 'none';
-    $('ytOut').style.display = 'none'; $('webOpen').style.display = 'none';
+    $('ytOut').style.display = 'none'; $('webOpen').style.display = 'none'; $('vrBtn').style.display = 'none';
     clearTimeout(mediaWatch);
     dragging = false; $('bar').style.display = 'none'; $('osdTime').textContent = ''; // YouTube və saytda öz zolağı var
   }
-  function closePlayer() { stop(); $('player').style.display = 'none'; applyFocus(); }
+  function closePlayer() { stop(); setVr(0); $('player').style.display = 'none'; applyFocus(); }
   function zap(dir) {
     if (qpos < 0 || !queue.length) return;
     for (var n = 1; n <= queue.length; n++) {
@@ -3155,6 +3241,7 @@ var qrcode = function() {
     showOsd();
     if (k === KEY.BACK || k === KEY.ESC || k === KEY.STOP || k === KEY.BKSP) closePlayer();
     else if (k === KEY.F) toggleFs();
+    else if (k === KEY.V) { if (!e.repeat) vrNext(); }
     else if (ytErrShown()) { if (k === KEY.OK) ytOpenOutside(); else return false; }
     else if (ytActive()) {
       if (k === KEY.OK || k === KEY.SPACE || k === KEY.PLAYPAUSE || k === KEY.PLAY || k === KEY.PAUSE) ytCmd('playpause');
@@ -3435,9 +3522,10 @@ var qrcode = function() {
 
   var qUrl = qparam('url');
   if (qUrl) {
+    var qPlay = qparam('play') === '1'; // replaceState ünvandakı parametrləri silir: əvvəlcədən oxu
     var it = addLink(qUrl, qparam('name'), qparam('cat') || DEF);
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
-    if (it) { toast('Ünvandan əlavə olundu → ' + it.cat); if (qparam('play') === '1') open(it, [0], 0); }
+    if (it) { toast('Ünvandan əlavə olundu → ' + it.cat); if (qPlay) open(it, [0], 0); }
   }
 })();
 </script>
